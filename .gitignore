@@ -103,3 +103,7 @@ typings/
 .tern-port
 
 photo-block.zip
+
+build/
+
+dist/
