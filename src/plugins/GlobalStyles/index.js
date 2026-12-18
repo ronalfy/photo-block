@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react';
 import { registerPlugin } from '@wordpress/plugins';
 import { addFilter } from '@wordpress/hooks';
 import { useSelect, select } from '@wordpress/data';
-import getStyles from '../../blocks/photo-block/block-styles';
-import getStylesCaption from '../../blocks/photo-caption-block/block-styles';
+import deepMerge from '../../utils/deepMerge';
 
 import globalStylesStore from '../../store/global-styles';
 
@@ -56,10 +55,7 @@ registerPlugin(
 					}
 				}
 
-				return {
-					...propAttributes,
-					...newAttributes,
-				};
+				return deepMerge( propAttributes, newAttributes );
 			};
 
 			addFilter( 'dlx_photo_block_attributes', 'dlx_photo_block', returnRealtimeBlockAttributes );
@@ -100,10 +96,7 @@ const returnBlockAttributes = ( attributes, blockType, innerBlocks ) => {
 						globalStyleAttributes.lightboxShowCaption = attributes.lightboxShowCaption;
 					}
 
-					return {
-						...attributes,
-						...globalStyleAttributes,
-					};
+					return deepMerge( attributes, globalStyleAttributes );
 				}
 			}
 
@@ -114,12 +107,8 @@ const returnBlockAttributes = ( attributes, blockType, innerBlocks ) => {
 				const globalStyle = select( globalStylesStore ).getGlobalStyleBySlug( attributes.globalStyle );
 
 				if ( Object.keys( globalStyle ).length > 0 ) {
-					// Get photo block global style attributes.
 					const globalStyleAttributes = globalStyle.content.captionAttributes;
-					return {
-						...attributes,
-						...globalStyleAttributes,
-					};
+					return deepMerge( attributes, globalStyleAttributes );
 				}
 			}
 			break;

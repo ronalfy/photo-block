@@ -1,6 +1,26 @@
 import shorthandCSS from './ShorthandCSS';
 import rgb2hex from 'rgb2hex';
 import hexToRgba from 'hex-to-rgba';
+
+/**
+ * Whether a responsive value is explicitly set.
+ *
+ * @param {*} value Value to test.
+ * @return {boolean} True when the value should be treated as set.
+ */
+export const isExplicitValue = ( value ) => {
+	if ( typeof value === 'boolean' ) {
+		return true;
+	}
+	if ( value === null || typeof value === 'undefined' ) {
+		return false;
+	}
+	if ( typeof value === 'string' && '' === value ) {
+		return false;
+	}
+	return true;
+};
+
 const shorthandCSSUnits = ( top, topUnit, right, rightUnit, bottom, bottomUnit, left, leftUnit ) => {
 	if ( '' === top && '' === right && '' === bottom && '' === left ) {
 		return;
@@ -57,18 +77,20 @@ export const getValueWithUnit = ( screenSize, valueObject ) => {
 	if ( typeof valueObject === 'undefined' ) {
 		return '';
 	}
-	const width = geHierarchicalPlaceholderValue( valueObject, screenSize, valueObject[ screenSize ].width, 'width' ); // Width is misleading as it can also be height.
-	const unit = getHierarchicalValueUnit( valueObject, screenSize, valueObject[ screenSize ].unit, 'unit' );
+	const width = geHierarchicalPlaceholderValue( valueObject, screenSize, valueObject[ screenSize ]?.width, 'width' ); // Width is misleading as it can also be height.
+
+	if ( ! isExplicitValue( width ) ) {
+		return '';
+	}
+
+	const unit = getHierarchicalValueUnit( valueObject, screenSize, valueObject[ screenSize ]?.unit, 'unit' );
 
 	// Get RegEx to check for numbers only. IF not a match, then unit should be empty.
-	const numberOnly = width.match( /^(-)?[0-9]+$/ );
+	const numberOnly = String( width ).match( /^(-)?[0-9]*\.?[0-9]+$/ );
 	if ( numberOnly ) {
 		return `${ width }${ unit };`;
 	}
 
-	if ( ( '' === width || '0' === width ) ) {
-		return 'unset;';
-	}
 	// Build CSS.
 	return `${ width };`;
 };
@@ -87,11 +109,14 @@ export function buildDimensionsCSS( props, screenSize ) {
 	}
 	screenSize = screenSize.toLowerCase();
 	const dimensions = props[ screenSize ];
+	if ( ! dimensions ) {
+		return '';
+	}
 
 	if ( 'desktop' === screenSize ) {
 		const unitSync = dimensions.unitSync;
 		if ( unitSync ) {
-			return shorthandCSS( dimensions.top, dimensions.top, dimensions.top, dimensions.top, dimensions.topUnit );
+			return shorthandCSS( dimensions.top, dimensions.top, dimensions.top, dimensions.top, dimensions.topUnit ) || '';
 		}
 		const top = dimensions.top;
 		const topUnit = dimensions.topUnit;
@@ -102,14 +127,14 @@ export function buildDimensionsCSS( props, screenSize ) {
 		const left = dimensions.left;
 		const leftUnit = dimensions.leftUnit;
 
-		return shorthandCSSUnits( top, topUnit, right, rightUnit, bottom, bottomUnit, left, leftUnit );
+		return shorthandCSSUnits( top, topUnit, right, rightUnit, bottom, bottomUnit, left, leftUnit ) || '';
 	}
 
 	if ( 'tablet' === screenSize || 'mobile' === screenSize ) {
-		if ( true === getHierarchicalValueUnit( props, screenSize, dimensions.unitSync ) ) {
+		if ( true === getHierarchicalValueUnitSync( props, screenSize, dimensions.unitSync ) ) {
 			const topValue = geHierarchicalPlaceholderValue( props, screenSize, dimensions.top, 'top' );
 			const topUnit = geHierarchicalPlaceholderValue( props, screenSize, dimensions.topUnit, 'topUnit' );
-			return shorthandCSS( topValue, topValue, topValue, topValue, topUnit );
+			return shorthandCSS( topValue, topValue, topValue, topValue, topUnit ) || '';
 		}
 		const top = geHierarchicalPlaceholderValue( props, screenSize, dimensions.top, 'top' );
 		const topUnit = geHierarchicalPlaceholderValue( props, screenSize, dimensions.topUnit, 'topUnit' );
@@ -120,7 +145,7 @@ export function buildDimensionsCSS( props, screenSize ) {
 		const left = geHierarchicalPlaceholderValue( props, screenSize, dimensions.left, 'left' );
 		const leftUnit = geHierarchicalPlaceholderValue( props, screenSize, dimensions.leftUnit, 'leftUnit' );
 
-		return shorthandCSSUnits( top, topUnit, right, rightUnit, bottom, bottomUnit, left, leftUnit );
+		return shorthandCSSUnits( top, topUnit, right, rightUnit, bottom, bottomUnit, left, leftUnit ) || '';
 	}
 
 	return '';
@@ -177,9 +202,11 @@ export function buildBorderCSS( props, screenSize, prefix ) {
 	}
 	screenSize = screenSize.toLowerCase();
 	const border = props[ screenSize ];
-	const maybeUnitSync = border.unitSync;
+	if ( ! border ) {
+		return '';
+	}
 
-	if ( true === getHierarchicalValueUnit( props, screenSize, border.unitSync, 'unitSync' ) && maybeUnitSync ) {
+	if ( true === getHierarchicalValueUnitSync( props, screenSize, border.unitSync ) ) {
 		const topValue = geHierarchicalPlaceholderValue( props, screenSize, border.top.width, 'top', 'width' );
 		const topUnit = geHierarchicalPlaceholderValue( props, screenSize, border.top.unit, 'top', 'unit' );
 		const topColor = getColor(
@@ -244,33 +271,31 @@ export function buildBorderCSS( props, screenSize, prefix ) {
  * @return {string} Value placeholder.
  */
 export function geHierarchicalPlaceholderValue( props, screenSize, value, type, subType = '' ) {
-	// If value is set, return it immediately.
-	if ( '' !== value ) {
+	if ( isExplicitValue( value ) ) {
 		return value;
 	}
 
-	// Define the hierarchy chain for each device.
 	const hierarchyChain = {
 		mobile: [ 'tablet', 'desktop' ],
 		tablet: [ 'desktop' ],
 		desktop: [],
 	};
 
-	// Get the chain for current device.
-	const chain = hierarchyChain[ screenSize ];
+	const chain = hierarchyChain[ screenSize ] || [];
 
-	// Check each device in the chain.
 	for ( const device of chain ) {
 		if ( subType ) {
-			// Check for nested property.
-			const deviceValue = props[ device ]?.[ type ]?.[ subType ];
-			if ( deviceValue !== undefined && deviceValue !== '' ) {
-				return deviceValue;
+			const nestedValue = props[ device ]?.[ type ]?.[ subType ];
+			if ( isExplicitValue( nestedValue ) ) {
+				return nestedValue;
+			}
+			const directSubValue = props[ device ]?.[ subType ];
+			if ( isExplicitValue( directSubValue ) ) {
+				return directSubValue;
 			}
 		} else {
-			// Check for direct property.
 			const deviceValue = props[ device ]?.[ type ];
-			if ( deviceValue !== undefined && deviceValue !== '' ) {
+			if ( isExplicitValue( deviceValue ) ) {
 				return deviceValue;
 			}
 		}
@@ -286,34 +311,36 @@ export function geHierarchicalPlaceholderValue( props, screenSize, value, type, 
  * @param {string} device   The device type.
  * @param {string} value    The value to check.
  * @param {string} valueKey The value key to check.
+ * @param {string} subType  Nested key, used by border units.
  *
  * @return {string} The hierarchical value unit.
  */
-export const getHierarchicalValueUnit = ( values, device, value, valueKey ) => {
-	// If value is directly provided and valid, return it.
-	if ( value && '' !== value ) {
+export const getHierarchicalValueUnit = ( values, device, value, valueKey, subType = '' ) => {
+	if ( isExplicitValue( value ) ) {
 		return value;
 	}
 
-	// Define the hierarchy chain for each device.
 	const hierarchyChain = {
 		mobile: [ 'tablet', 'desktop' ],
 		tablet: [ 'desktop' ],
 		desktop: [],
 	};
 
-	// Get the chain for current device.
-	const chain = hierarchyChain[ device ];
+	const chain = hierarchyChain[ device ] || [];
 
-	// Check each device in the chain.
 	for ( const fallbackDevice of chain ) {
-		const fallbackValue = values[ fallbackDevice ]?.[ valueKey ];
-		if ( fallbackValue && '' !== fallbackValue ) {
+		const fallbackValue = subType
+			? values[ fallbackDevice ]?.[ valueKey ]?.[ subType ]
+			: values[ fallbackDevice ]?.[ valueKey ];
+		if ( isExplicitValue( fallbackValue ) ) {
 			return fallbackValue;
 		}
 	}
 
-	// Default to 'px' if no valid unit is found.
+	if ( 'unitSync' === valueKey || 'boolean' === typeof value ) {
+		return false;
+	}
+
 	return 'px';
 };
 
@@ -327,18 +354,69 @@ export const getHierarchicalValueUnit = ( values, device, value, valueKey ) => {
  * @return {boolean} Value default or hierarchical value.
  */
 export function getHierarchicalValueUnitSync( props, screenSize, value ) {
-	// Check mobile screen size.
-	if ( 'mobile' === screenSize && null === value ) {
-		if ( null === props.tablet.unitSync ) {
-			return props.desktop.unitSync;
+	if ( isExplicitValue( value ) ) {
+		const topValue = props?.[ screenSize ]?.top;
+		if ( ( 'mobile' === screenSize || 'tablet' === screenSize ) && true === value && ! isExplicitValue( topValue ) ) {
+			value = null;
+		} else {
+			return value;
 		}
-		return props.tablet.unitSync;
 	}
-	if ( 'tablet' === screenSize && null === value ) {
-		return props.desktop.unitSync;
+
+	if ( 'mobile' === screenSize ) {
+		if ( isExplicitValue( props?.tablet?.unitSync ) ) {
+			const tabletTop = props?.tablet?.top;
+			if ( ! ( true === props.tablet.unitSync && ! isExplicitValue( tabletTop ) ) ) {
+				return props.tablet.unitSync;
+			}
+		}
+		return props?.desktop?.unitSync;
 	}
-	if ( null === value ) {
+	if ( 'tablet' === screenSize ) {
+		return props?.desktop?.unitSync;
+	}
+	if ( ! isExplicitValue( value ) ) {
 		return true;
 	}
 	return value;
+}
+
+/**
+ * Resolve a flat responsive value such as aspect ratio.
+ *
+ * @param {Object} values     Device keyed values.
+ * @param {string} screenSize Device key.
+ * @return {*} Resolved value.
+ */
+export function getHierarchicalFlatValue( values, screenSize ) {
+	if ( ! values ) {
+		return '';
+	}
+	if ( isExplicitValue( values[ screenSize ] ) ) {
+		return values[ screenSize ];
+	}
+	if ( 'mobile' === screenSize && isExplicitValue( values.tablet ) ) {
+		return values.tablet;
+	}
+	return values.desktop ?? '';
+}
+
+/**
+ * Wrap desktop/tablet/mobile CSS in the shared cascade.
+ *
+ * @param {Function} getDeviceStyles Callback that returns CSS for one device.
+ * @return {string} Combined CSS.
+ */
+export function wrapResponsiveStyles( getDeviceStyles ) {
+	const desktop = getDeviceStyles( 'desktop' ) || '';
+	const tablet = getDeviceStyles( 'tablet' ) || '';
+	const mobile = getDeviceStyles( 'mobile' ) || '';
+	let css = desktop;
+	if ( tablet ) {
+		css += `@media (max-width: 1024px) { ${ tablet } }`;
+	}
+	if ( mobile ) {
+		css += `@media (max-width: 767px) { ${ mobile } }`;
+	}
+	return css;
 }

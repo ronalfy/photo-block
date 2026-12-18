@@ -305,34 +305,20 @@ class Blocks {
 		// Let's get the global style, if any.
 		$has_global_style       = false;
 		$global_style_css_class = '';
-		$global_style_slug      = $attributes['globalStyle'] ?? false;
+		$global_style_slug      = $attributes['globalStyle'] ?? '';
+		if ( '' === $global_style_slug || 'none' === $global_style_slug || false === $global_style_slug ) {
+			$global_style_slug = $block->context['photo-block/globalStyle'] ?? '';
+		}
 
 		if ( 'none' !== $global_style_slug && '' !== $global_style_slug ) {
-			// Try to get global style from cache.
-			$global_style = wp_cache_get( 'dlx_pb_global_style_' . $global_style_slug, 'dlx_photo_block' ); // can be WP_Post or null.
+			$global_style = self::get_global_style_post( $global_style_slug );
 
-			// Get global style by slug.
-			if ( false === $global_style ) {
-				$global_style = get_page_by_path( $global_style_slug, OBJECT, 'dlx_pb_global_styles' );
-
-				if ( null !== $global_style ) {
-					$has_global_style = true;
-
-					// Get the CSS classname.
-					$global_style_css_class = get_post_meta( $global_style->ID, '_dlx_pb_css_class', true );
-				}
-
-				// Set object cache.
-				wp_cache_set( 'dlx_pb_global_style_' . $global_style_slug, $global_style, 'photo-block', 60 * 60 );
-			}
-
-			// If we have a global style, get the attributes.
 			if ( $global_style ) {
-				$global_style_content = json_decode( $global_style->post_content, true );
-
-				// Get photo attributes.
-				$caption_attributes = $global_style_content['captionAttributes'] ?? array();
-				$caption_attributes = Functions::sanitize_array_recursive( $caption_attributes );
+				$has_global_style       = true;
+				$global_style_css_class = get_post_meta( $global_style->ID, '_dlx_pb_css_class', true );
+				$global_style_content   = json_decode( $global_style->post_content, true );
+				$caption_attributes     = $global_style_content['captionAttributes'] ?? array();
+				$caption_attributes     = Functions::sanitize_array_recursive( $caption_attributes );
 
 				if ( ! empty( $caption_attributes ) ) {
 					$attributes = array_replace_recursive( $attributes, $caption_attributes );
@@ -374,7 +360,7 @@ class Blocks {
 			'dlx-photo-block__caption',
 		);
 		// See if smart styles are enabled.
-		if ( 'advanced' === $mode && ! $is_in_query_loop ) {
+		if ( 'advanced' === $mode && ! $is_in_query_loop && ! empty( $attributes['enableSmartStyles'] ) ) {
 			$caption_classes[] = 'has-smart-styles';
 		}
 
@@ -402,12 +388,10 @@ class Blocks {
 			} else {
 				$caption = get_post( $maybe_featured_image_id )->post_excerpt;
 			}
-		} else {
-			if ( 'single' === $mode ) {
+		} elseif ( 'single' === $mode ) {
 				$caption = $caption_raw;
-			} else {
-				$caption = $innerblocks_content;
-			}
+		} else {
+			$caption = $innerblocks_content;
 		}
 
 		// If no caption, return early.
@@ -416,7 +400,7 @@ class Blocks {
 		}
 
 		// Begin caption overlay classes.
-		$caption_overlay_styles   = array( 'dlx-photo-block__caption-overlay dlx-photo-block__caption' );
+		$caption_overlay_styles   = array( 'dlx-photo-block__caption-overlay' );
 		$caption_overlay_styles[] = 'is-overlay' === $attributes['captionPosition'] ? 'is-overlay' : '';
 		$caption_overlay_styles[] = 'bottom' === $attributes['overlayCaptionVerticalPosition'] ? 'caption-vertical-bottom' : '';
 		$caption_overlay_styles[] = 'middle' === $attributes['overlayCaptionVerticalPosition'] ? 'caption-vertical-middle' : '';
@@ -483,21 +467,37 @@ class Blocks {
 				<div class="dlx-photo-block__caption--has-overlay">
 			<?php
 		}
-		if ( 'overlay' !== $attributes['captionPosition'] ) {
-			$caption_hover_overlay_styles = array( 'dlx-photo-block__caption-wrapper' );
-			$caption_overlay_styles       = array(
-				'dlx-photo-block__caption',
-			);
-			$caption_overlay_styles       = array_merge(
-				$caption_overlay_styles,
-				$caption_classes
-			);
+		$caption_wrapper_classes   = $caption_hover_overlay_styles;
+		$caption_wrapper_classes[] = $unique_id;
+		if ( $has_global_style && $global_style_css_class ) {
+			$caption_wrapper_classes[] = $global_style_css_class;
+		}
+
+		$figcaption_classes   = $caption_classes;
+		$figcaption_classes[] = $unique_id;
+		$figcaption_classes[] = 'align' . $attributes['captionAlign'];
+		if ( $has_global_style && $global_style_css_class ) {
+			$figcaption_classes[] = $global_style_css_class;
+		}
+
+		$overlay_classes   = $caption_overlay_styles;
+		$overlay_classes[] = $unique_id;
+		if ( $has_global_style && $global_style_css_class ) {
+			$overlay_classes[] = $global_style_css_class;
 		}
 		?>
-			<div class="<?php echo esc_attr( implode( ' ', $caption_hover_overlay_styles ) ); ?> <?php echo esc_attr( implode( ' ', $caption_overlay_styles ) ); ?>">
-				<figcaption class="<?php echo esc_attr( implode( ' ', $caption_overlay_styles ) ); ?> <?php echo implode( ' ', $caption_classes ); ?>">
-					<div class="dlx-photo-block__caption-inner"><?php echo wp_kses( $caption, Functions::get_kses_allowed_html( true, true ) ); ?></div>
-				</figcaption>
+			<div class="<?php echo esc_attr( implode( ' ', array_filter( $caption_wrapper_classes ) ) ); ?>">
+				<?php if ( 'overlay' === $attributes['captionPosition'] ) { ?>
+					<div class="<?php echo esc_attr( implode( ' ', array_filter( $overlay_classes ) ) ); ?>">
+						<figcaption class="<?php echo esc_attr( implode( ' ', array_filter( $figcaption_classes ) ) ); ?>">
+							<div class="dlx-photo-block__caption-inner"><?php echo wp_kses( $caption, Functions::get_kses_allowed_html( true, true ) ); ?></div>
+						</figcaption>
+					</div>
+				<?php } else { ?>
+					<figcaption class="<?php echo esc_attr( implode( ' ', array_filter( $figcaption_classes ) ) ); ?>">
+						<div class="dlx-photo-block__caption-inner"><?php echo wp_kses( $caption, Functions::get_kses_allowed_html( true, true ) ); ?></div>
+					</figcaption>
+				<?php } ?>
 			</div>
 		<?php
 		if ( 'overlay' === $attributes['captionPosition'] ) {
@@ -505,33 +505,25 @@ class Blocks {
 				</div>
 			<?php
 		}
-		$css_output = '';
-		if ( ! $has_global_style ) {
-			$css_output = Functions::generate_photo_block_caption_css( $attributes, $block->context['photo-block/uniqueId'] );
-		}
-
-		if ( ! $has_global_style ) {
-			wp_register_style(
-				'dlx-photo-block-caption-' . $unique_id,
-				'',
-				array(),
-				Functions::get_plugin_version(),
-				'all'
-			);
-			wp_add_inline_style(
-				'dlx-photo-block-caption-' . $unique_id,
-				esc_html( $css_output )
-			);
-			add_action(
-				'wp_footer',
-				function () use ( $unique_id ) {
-					wp_print_styles( array( 'dlx-photo-block-caption-' . $unique_id ) );
-				},
-				100
-			);
-			?>
-			<?php
-		}
+		$css_output = Functions::generate_photo_block_caption_css( $attributes, $unique_id );
+		wp_register_style(
+			'dlx-photo-block-caption-' . $unique_id,
+			'',
+			array(),
+			Functions::get_plugin_version(),
+			'all'
+		);
+		wp_add_inline_style(
+			'dlx-photo-block-caption-' . $unique_id,
+			esc_html( $css_output )
+		);
+		add_action(
+			'wp_footer',
+			function () use ( $unique_id ) {
+				wp_print_styles( array( 'dlx-photo-block-caption-' . $unique_id ) );
+			},
+			100
+		);
 		$caption = ob_get_clean();
 		$caption = wp_kses( $caption, Functions::get_kses_allowed_html( true, true ) );
 		return $caption;
@@ -586,40 +578,19 @@ class Blocks {
 		}
 
 		if ( 'none' !== $global_style_slug && '' !== $global_style_slug ) {
-			// Try to get global style from cache.
-			$global_style = wp_cache_get( 'dlx_pb_global_style_' . $global_style_slug, 'photo-block' ); // can be WP_Post or null.
+			$global_style = self::get_global_style_post( $global_style_slug );
 
-			// Get global style by slug.
-			if ( false === $global_style ) {
-				$global_style = get_page_by_path( $global_style_slug, OBJECT, 'dlx_pb_global_styles' );
-
-				if ( null !== $global_style ) {
-					$has_global_style = true;
-
-					// Get the CSS classname.
-					$global_style_css_class = get_post_meta( $global_style->ID, '_dlx_pb_css_class', true );
-				}
-
-				// Set object cache.
-				wp_cache_set( 'dlx_pb_global_style_' . $global_style_slug, $global_style, 'photo-block', 60 * 60 );
-			}
-
-			// If we have a global style, get the attributes.
 			if ( $global_style ) {
-				$global_style_content = json_decode( $global_style->post_content, true );
-				// Get the CSS classname.
+				$has_global_style       = true;
 				$global_style_css_class = get_post_meta( $global_style->ID, '_dlx_pb_css_class', true );
+				$global_style_content   = json_decode( $global_style->post_content, true );
+				$photo_attributes       = $global_style_content['photoAttributes'] ?? array();
+				$photo_attributes       = Functions::sanitize_array_recursive( $photo_attributes );
 
-				// Get photo attributes.
-				$photo_attributes = $global_style_content['photoAttributes'] ?? array();
-				$photo_attributes = Functions::sanitize_array_recursive( $photo_attributes );
-
-				// Override image size if overriden.
 				if ( isset( $attributes['imageSizeOverride'] ) && false !== (bool) $attributes['imageSizeOverride'] ) {
 					$photo_attributes['imageSize'] = $attributes['imageSize'];
 				}
 
-				// Override link target if overridden.
 				if ( isset( $attributes['mediaLinkOverride'] ) && false !== (bool) $attributes['mediaLinkOverride'] ) {
 					$photo_attributes['mediaLinkType']       = $attributes['mediaLinkType'];
 					$photo_attributes['mediaLinkTitle']      = $attributes['mediaLinkTitle'];
@@ -635,30 +606,6 @@ class Blocks {
 
 				if ( ! empty( $photo_attributes ) ) {
 					$attributes = array_replace_recursive( $attributes, $photo_attributes );
-				}
-
-				// Get global style location in uploads dir.
-				$upload_dir     = wp_upload_dir();
-				$upload_url     = $upload_dir['baseurl'] . '/photo-block/global-styles.css';
-				$upload_version = sanitize_key( get_option( 'dlx_pb_global_style_version', 0 ) );
-
-				// Register the style.
-				wp_register_style(
-					'dlx-photo-block-global-styles',
-					$upload_url,
-					array(),
-					$upload_version,
-					'all'
-				);
-
-				if ( ! wp_style_is( 'dlx-photo-block-global-styles', 'done' ) ) {
-					add_action(
-						'wp_footer',
-						function () {
-							wp_print_styles( array( 'dlx-photo-block-global-styles' ) );
-						},
-						100
-					);
 				}
 			}
 		}
@@ -1180,11 +1127,8 @@ class Blocks {
 		 */
 		$image_markup = apply_filters( 'dlx_photo_block_image_markup', $image_markup, $attributes, $context );
 
-		// Begin frontend styles.
-		$css_output = '';
-		if ( ! $has_global_style ) {
-			$css_output = Functions::generate_photo_block_css( $attributes, $unique_id );
-		}
+		// Begin frontend styles from merged attributes. Global styles no longer depend on a generated file.
+		$css_output = Functions::generate_photo_block_css( $attributes, $unique_id );
 
 		// Determine if right+click protection is enabled.
 		$right_click_protection_enabled = (bool) $attributes['imageProtectionEnabled'] ?? false;
@@ -1204,27 +1148,24 @@ class Blocks {
 			);
 		}
 
-		// Output styles.
-		if ( ! $has_global_style ) {
-			wp_register_style(
-				'dlx-photo-block-' . $unique_id,
-				'',
-				array(),
-				Functions::get_plugin_version(),
-				'all'
-			);
-			wp_add_inline_style(
-				'dlx-photo-block-' . $unique_id,
-				esc_html( $css_output )
-			);
-			add_action(
-				'wp_footer',
-				function () use ( $unique_id ) {
-					wp_print_styles( array( 'dlx-photo-block-' . $unique_id ) );
-				},
-				100
-			);
-		}
+		wp_register_style(
+			'dlx-photo-block-' . $unique_id,
+			'',
+			array(),
+			Functions::get_plugin_version(),
+			'all'
+		);
+		wp_add_inline_style(
+			'dlx-photo-block-' . $unique_id,
+			esc_html( $css_output )
+		);
+		add_action(
+			'wp_footer',
+			function () use ( $unique_id ) {
+				wp_print_styles( array( 'dlx-photo-block-' . $unique_id ) );
+			},
+			100
+		);
 
 		// Output image markup.
 		echo wp_kses( $image_markup, Functions::get_kses_allowed_html() );
@@ -1473,6 +1414,33 @@ class Blocks {
 
 		$output = $top . $right . $bottom . $left;
 		return trim( $output );
+	}
+
+	/**
+	 * Get a global style post by slug, using a shared cache group.
+	 *
+	 * @param string $slug Global style slug.
+	 *
+	 * @return \WP_Post|null Global style post or null.
+	 */
+	public static function get_global_style_post( $slug ) {
+		if ( ! $slug || 'none' === $slug ) {
+			return null;
+		}
+
+		$cache_key    = 'dlx_pb_global_style_' . $slug;
+		$global_style = wp_cache_get( $cache_key, 'photo-block' );
+
+		if ( false === $global_style ) {
+			$global_style = get_page_by_path( $slug, OBJECT, 'dlx_pb_global_styles' );
+			wp_cache_set( $cache_key, $global_style ? $global_style : 0, 'photo-block', HOUR_IN_SECONDS );
+		}
+
+		if ( ! $global_style || 0 === $global_style ) {
+			return null;
+		}
+
+		return $global_style;
 	}
 
 	/**

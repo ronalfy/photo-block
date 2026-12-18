@@ -1,4 +1,5 @@
 @import 'cssgram/cssgram.scss';
+
 @keyframes photo-block-spin {
 	100% {
 		transform: rotate(360deg);
@@ -12,10 +13,12 @@
 	margin-top: 0;
 	margin-bottom: 0;
 }
+
 .dlx-photo-block__image-wrapper a {
 	line-height: 0;
 	display: inline-flex;
 }
+
 .dlx-photo-block__figure,
 .dlx-photo-block__screen-edit-image-wrapper {
 	position: relative;
@@ -25,27 +28,35 @@
 	align-items: center;
 	max-width: 100%;
 }
+
 section.dlx-photo-block__container.dlx-photo-position-left {
 	justify-content: flex-start;
 }
+
 section.dlx-photo-block__container.dlx-photo-position-right {
 	justify-content: flex-end;
 }
+
 section.dlx-photo-block__container.dlx-photo-position-center {
 	justify-content: center;
 }
+
 .dlx-photo-block__image {
 	box-sizing: border-box;
 }
-.dlx-photo-block__figure > .dlx-photo-block__caption {
+
+.dlx-photo-block__figure>.dlx-photo-block__caption {
 	width: 100%;
 }
+
 figcaption.dlx-photo-block__caption {
 	position: relative;
-	z-index: 2; /* this is to make sure the caption is on top of the overlay */
+	z-index: 2;
+	/* this is to make sure the caption is on top of the overlay */
 	box-sizing: border-box;
-	font-style: var( --photo-block__caption-font-style, normal );
+	font-style: var(--photo-block-caption-font-style, normal);
 }
+
 .dlx-photo-block__caption-wrapper .dlx-photo-block__caption-overlay figcaption.dlx-photo-block__caption {
 	display: flex;
 	position: absolute;
@@ -54,55 +65,62 @@ figcaption.dlx-photo-block__caption {
 	width: 100%;
 	height: 100%;
 }
+
 figcaption.dlx-photo-block__caption:not(.has-smart-styles) .dlx-photo-block__caption-inner {
 	align-items: center;
 
 	&.aligncenter {
 		justify-content: center;
 	}
+
 	&.alignleft {
 		justify-content: flex-start;
 	}
+
 	&.alignright {
 		justify-content: flex-end;
 	}
 
-	> em,
-	> strong,
-	> a,
-	> sub,
-	> sup,
-	> s,
-	> code,
-	> span {
+	>em,
+	>strong,
+	>a,
+	>sub,
+	>sup,
+	>s,
+	>code,
+	>span {
 		flex-shrink: 0;
 
 	}
 }
+
 /**
  * Smart Styles.
  */
 figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-inner {
-	font-size: var( ---photo-block-caption-font-size );
-	line-height: var( --photo-block-caption-line-height, 1.35 );
-	font-style: var( --photo-block-caption-font-style, normal );
+	font-size: var(--photo-block-caption-font-size);
+	line-height: var(--photo-block-caption-line-height, 1.35);
+	font-style: var(--photo-block-caption-font-style, normal);
+
 	/* Strip Margin and padding from first and last elements */
-	& > :first-child {
+	&> :first-child {
 		margin-top: 0;
 		padding-top: 0;
 	}
-	& > :last-child {
+
+	&> :last-child {
 		margin-bottom: 0;
 		padding-bottom: 0;
 	}
 
 	/* if first and only paragraph child */
-	& > p:nth-child(1) {
+	&>p:nth-child(1) {
 		margin-top: 0;
 		padding-top: 0;
 		margin-bottom: 0;
 		padding-bottom: 0;
 	}
+
 	.wp-block {
 		margin-left: unset;
 		margin-right: unset;
@@ -121,12 +139,13 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 	ul,
 	li,
 	.wp-block-verse {
-		color: var( --photo-block__caption-text-color );
-		
+		color: var(--photo-block-caption-text-color);
+
 		a {
-			color: var( --photo-block-caption-link-color );
+			color: var(--photo-block-caption-link-color);
+
 			&:hover {
-				color: var( --photo-block-caption-link-color-hover );
+				color: var(--photo-block-caption-link-color-hover);
 			}
 		}
 	}
@@ -135,19 +154,22 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 	p,
 	li,
 	.wp-block-verse {
-		font-family: var( --photo-block-caption-font-family );
+		font-family: var(--photo-block-caption-font-family);
 		font-size: 1.25em;
 		line-height: 1.35;
 	}
+
 	blockquote {
-		font-size: var( --photo-block-caption-font-size );
+		font-size: var(--photo-block-caption-font-size);
+
 		p {
-			font-family: var( --photo-block-caption-font-family );
+			font-family: var(--photo-block-caption-font-family);
 			font-size: 1.3em;
 			line-height: 1.35;
 		}
+
 		cite {
-			font-family: var( --photo-block-caption-font-family );
+			font-family: var(--photo-block-caption-font-family);
 			font-size: 1.5em;
 			line-height: 1.4;
 		}
@@ -162,32 +184,37 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 
 	/* Set font family / size for heading elements.*/
 	h1 {
-		font-family: var( --photo-block-caption-headings-font-family );
+		font-family: var(--photo-block-caption-headings-font-family);
 		font-size: 2.5em;
 		line-height: 1.2;
 	}
+
 	h2 {
-		font-family: var( --photo-block-caption-headings-font-family );
+		font-family: var(--photo-block-caption-headings-font-family);
 		font-size: 2em;
 		line-height: 1.25;
 	}
+
 	h3 {
-		font-family: var( --photo-block-caption-headings-font-family );
+		font-family: var(--photo-block-caption-headings-font-family);
 		font-size: 1.75em;
 		line-height: 1.3;
 	}
+
 	h4 {
-		font-family: var( --photo-block-caption-headings-font-family );
+		font-family: var(--photo-block-caption-headings-font-family);
 		font-size: 1.5em;
 		line-height: 1.35;
 	}
+
 	h5 {
-		font-family: var( --photo-block-caption-headings-font-family );
+		font-family: var(--photo-block-caption-headings-font-family);
 		font-size: 1.25em;
 		line-height: 1.4;
 	}
+
 	h6 {
-		font-family: var( --photo-block-caption-headings-font-family );
+		font-family: var(--photo-block-caption-headings-font-family);
 		font-size: 1.1em;
 		line-height: 1.45;
 	}
@@ -198,6 +225,7 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 		margin-top: 0;
 		margin-bottom: 0.6em;
 	}
+
 	h1,
 	h2,
 	h3,
@@ -210,37 +238,42 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 
 	/* Set Button Styles */
 	.wp-block-button {
-		font-size: var( --photo-block-caption-font-size );
+		font-size: var(--photo-block-caption-font-size);
 	}
+
 	button,
 	.wp-block-button .wp-element-button {
-		font-family: var( --photo-block-caption-font-family );
+		font-family: var(--photo-block-caption-font-family);
 		font-size: 1.25em;
 		line-height: 1.35;
-		background: var( --photo-block-caption-link-color );
-		color: var( --photo-block-caption-link-color-hover );
+		background: var(--photo-block-caption-link-color);
+		color: var(--photo-block-caption-link-color-hover);
 		transition: all 0.3s ease-in-out;
 
 		&:hover {
-			background: var( --photo-block-caption-link-color );
-			color: var( --photo-block-caption-link-color-hover );
+			background: var(--photo-block-caption-link-color);
+			color: var(--photo-block-caption-link-color-hover);
 		}
 	}
+
 	button,
 	.wp-block-button {
 		margin-bottom: 0.6em;
 	}
+
 	/* Get child block that might have text alignment */
-	.wp-block-button:has( .has-text-align-center ) {
+	.wp-block-button:has(.has-text-align-center) {
 		margin: 0 auto;
 	}
-	.wp-block-button:has( .has-text-align-right ) {
+
+	.wp-block-button:has(.has-text-align-right) {
 		margin-left: auto;
 	}
-	.wp-block-button:has( .has-text-align-left ) {
+
+	.wp-block-button:has(.has-text-align-left) {
 		margin-right: auto;
 	}
-	
+
 
 }
 
@@ -252,35 +285,45 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 	&.alignleft {
 		justify-content: flex-start;
 	}
+
 	&.alignright {
 		justify-content: flex-end;
 	}
+
 	&.aligncenter {
 		justify-content: center;
 	}
+
 	&.alignwide {
 		justify-content: center;
 	}
+
 	&.alignfull {
 		justify-content: center;
 	}
 }
+
 /** Block Editor Styles */
 .alignleft .dlx-photo-block__container {
 	justify-content: flex-start;
 }
+
 .alignright .dlx-photo-block__container {
 	justify-content: flex-end;
 }
+
 .aligncenter .dlx-photo-block__container {
 	justify-content: center;
 }
+
 .alignwide .dlx-photo-block__container {
 	justify-content: center;
 }
+
 .alignfull .dlx-photo-block__container {
 	justify-content: center;
 }
+
 /**
  * Caption Overlay Styles.
  */
@@ -288,62 +331,69 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 .dlx-photo-block-caption-wrapper {
 	position: relative;
 }
+
 .dlx-photo-block__image-wrapper {
 	display: inline-flex;
 	justify-content: center;
-	background-color: var( --photo-block-photo-background-color );
-	width: var( --photo-block-image-width );
-	height: var( --photo-block-image-height );
-	min-width: var( --photo-block-image-min-width );
-	min-height: var( --photo-block-image-min-height );
-	max-width: var( --photo-block-image-max-width );
-	max-height: var( --photo-block-image-max-height );
-	border-radius: var( --photo-block-photo-border-radius );
-	margin: var( --photo-block-image-margin, 0 );
+	background-color: var(--photo-block-photo-background-color);
+	width: var(--photo-block-image-width);
+	height: var(--photo-block-image-height);
+	min-width: var(--photo-block-image-min-width);
+	min-height: var(--photo-block-image-min-height);
+	max-width: var(--photo-block-image-max-width);
+	max-height: var(--photo-block-image-max-height);
+	border-radius: var(--photo-block-photo-border-radius);
+	margin: var(--photo-block-image-margin, 0);
 	box-sizing: border-box;
 }
+
 .dlx-photo-block__image-wrapper img {
-	opacity: var( --photo-block-image-opacity, 1 );
-	object-fit: var( --photo-block-image-object-fit, unset );
-	filter: var( --photo-block-image-filter, unset );
-	object-position: var( --photo-block-image-object-position, center );
-	padding: var( --photo-block-image-padding, 0 );
-	border-radius: var( --photo-block-photo-border-radius, 0 );
-	border-top: var( --photo-block-image-border-top, 0 );
-	border-right: var( --photo-block-image-border-right, 0 );
-	border-bottom: var( --photo-block-image-border-bottom, 0 );
-	border-left: var( --photo-block-image-border-left, 0 );
-	aspect-ratio: var( --photo-block-image-aspect-ratio, unset );
+	opacity: var(--photo-block-image-opacity, 1);
+	object-fit: var(--photo-block-image-object-fit, unset);
+	filter: var(--photo-block-image-filter, unset);
+	object-position: var(--photo-block-image-object-position, center);
+	padding: var(--photo-block-image-padding, 0);
+	border-radius: var(--photo-block-photo-border-radius, 0);
+	border-top: var(--photo-block-image-border-top, 0);
+	border-right: var(--photo-block-image-border-right, 0);
+	border-bottom: var(--photo-block-image-border-bottom, 0);
+	border-left: var(--photo-block-image-border-left, 0);
+	aspect-ratio: var(--photo-block-image-aspect-ratio, unset);
 }
+
 .dlx-photo-block__caption-wrapper.overlay-display-hover:before {
 	display: none;
 }
+
 .dlx-caption-position-overlay .dlx-photo-block__image-wrapper {
 	position: relative;
 	display: inline-flex;
 	box-sizing: border-box;
-	padding: var( --photo-block-image-padding, 0 );
-	margin: var( --photo-block-image-margin, 0 );
-	border-radius: var( --photo-block-photo-border-radius, 0 );
-	border-top: var( --photo-block-image-border-top, 0 );
-	border-right: var( --photo-block-image-border-right, 0 );
-	border-bottom: var( --photo-block-image-border-bottom, 0 );
-	border-left: var( --photo-block-image-border-left, 0 );
-	box-shadow: var( --photo-block-image-drop-shadow-horizontal, 0 ) var( --photo-block-image-drop-shadow-vertical, 0 ) var( --photo-block-image-drop-shadow-blur, 0 ) var( --photo-block-image-drop-shadow-spread, 0 ) var( --photo-block-image-drop-shadow-color, #000000 );
+	padding: var(--photo-block-image-padding, 0);
+	margin: var(--photo-block-image-margin, 0);
+	border-radius: var(--photo-block-photo-border-radius, 0);
+	border-top: var(--photo-block-image-border-top, 0);
+	border-right: var(--photo-block-image-border-right, 0);
+	border-bottom: var(--photo-block-image-border-bottom, 0);
+	border-left: var(--photo-block-image-border-left, 0);
+	box-shadow: var(--photo-block-image-drop-shadow-horizontal, 0) var(--photo-block-image-drop-shadow-vertical, 0) var(--photo-block-image-drop-shadow-blur, 0) var(--photo-block-image-drop-shadow-spread, 0) var(--photo-block-image-drop-shadow-color, #000000);
 }
+
 .dlx-photo-block__screen-edit-image-inner {
 	position: relative;
 	display: inline-flex;
 }
+
 .dlx-photo-block__image-wrapper img {
 	max-width: 100%;
 	height: auto;
 	box-sizing: border-box;
 }
+
 .dlx-caption-position-overlay .dlx-photo-block__image-wrapper img {
 	padding: unset;
 	margin: unset;
-	border-radius: var(--photo-block-photo-border-radius, var(--photo-block-photo-border-radius, unset) );
+	border-radius: var(--photo-block-photo-border-radius, var(--photo-block-photo-border-radius, unset));
 	border-top: unset;
 	border-right: unset;
 	border-bottom: unset;
@@ -351,21 +401,26 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 	max-width: 100%;
 	height: auto;
 }
+
 .dlx-photo-block__figure {
-	margin: var( --photo-block-figure-margin, 0 ); 
+	margin: var(--photo-block-figure-margin, 0);
 }
+
 .dlx-photo-block.dlx-has-drop-shadow img {
 	box-sizing: border-box;
-	box-shadow: var( --photo-block-image-drop-shadow-horizontal, 0 ) var( --photo-block-image-drop-shadow-vertical, 0 ) var( --photo-block-image-drop-shadow-blur, 0 ) var( --photo-block-image-drop-shadow-spread, 0 ) var( --photo-block-image-drop-shadow-color, #000000 );
+	box-shadow: var(--photo-block-image-drop-shadow-horizontal, 0) var(--photo-block-image-drop-shadow-vertical, 0) var(--photo-block-image-drop-shadow-blur, 0) var(--photo-block-image-drop-shadow-spread, 0) var(--photo-block-image-drop-shadow-color, #000000);
 }
+
 .dlx-caption-position-overlay.dlx-photo-block.dlx-has-drop-shadow img {
 	box-shadow: unset;
 }
+
 .dlx-photo-block__caption-wrapper {
 	box-sizing: border-box;
 	position: relative;
 	width: 100%;
 }
+
 .dlx-photo-block__caption--has-overlay {
 	position: absolute;
 	top: 0;
@@ -391,51 +446,63 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 		width: 100%;
 		height: 100%;
 	}
+
 	.dlx-photo-block__caption-wrapper.overlay-display-hover .dlx-photo-block__caption-overlay,
-	.dlx-photo-block__caption-wrapper.overlay-display-hover:hover .dlx-photo-block__caption-overlay{
+	.dlx-photo-block__caption-wrapper.overlay-display-hover:hover .dlx-photo-block__caption-overlay {
 		transition: all 0.5s ease-in-out;
 	}
+
 	.dlx-photo-block__caption-wrapper.overlay-display-hover .dlx-photo-block__caption-overlay {
 		opacity: 0;
 	}
+
 	.dlx-photo-block__caption-wrapper.overlay-display-hover:hover .dlx-photo-block__caption-overlay {
 		opacity: 1;
 	}
+
 	.dlx-photo-block__caption-wrapper.overlay-display-hover.overlay-slide-down .dlx-photo-block__caption-overlay {
 		height: 0;
 		overflow: hidden;
 	}
+
 	.dlx-photo-block__caption-wrapper.overlay-display-hover.overlay-slide-down:hover .dlx-photo-block__caption-overlay {
 		height: 100%;
 	}
+
 	.dlx-photo-block__caption-wrapper.overlay-display-hover.overlay-slide-up .dlx-photo-block__caption-overlay {
 		top: unset;
 		bottom: 0;
 		height: 0;
 		overflow: hidden;
 	}
+
 	.dlx-photo-block__caption-wrapper.overlay-display-hover.overlay-slide-up:hover .dlx-photo-block__caption-overlay {
 		height: 100%;
 	}
+
 	.dlx-photo-block__caption-wrapper.overlay-display-hover.overlay-slide-left .dlx-photo-block__caption-overlay {
 		left: unset;
 		right: 0;
 		width: 0;
 		overflow: hidden;
 	}
+
 	.dlx-photo-block__caption-wrapper.overlay-display-hover.overlay-slide-left:hover .dlx-photo-block__caption-overlay {
 		width: 100%;
 	}
+
 	.dlx-photo-block__caption-wrapper.overlay-display-hover.overlay-slide-right .dlx-photo-block__caption-overlay {
 		right: unset;
 		left: 0;
 		width: 0;
 		overflow: hidden;
 	}
+
 	.dlx-photo-block__caption-wrapper.overlay-display-hover.overlay-slide-right:hover .dlx-photo-block__caption-overlay {
 		width: 100%;
 	}
 }
+
 .dlx-photo-block__caption--has-overlay {
 
 	figcaption {
@@ -455,110 +522,134 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 	.overlay-vertical-middle figcaption {
 		align-items: center;
 	}
-	.overlay-vertical-top figcaption  {
+
+	.overlay-vertical-top figcaption {
 		align-items: flex-start;
 	}
-	.overlay-vertical-bottom figcaption  {
+
+	.overlay-vertical-bottom figcaption {
 		align-items: flex-end;
 	}
-	.overlay-horizontal-center figcaption  {
+
+	.overlay-horizontal-center figcaption {
 		justify-content: center;
 	}
-	.overlay-horizontal-left figcaption  {
+
+	.overlay-horizontal-left figcaption {
 		justify-content: flex-start;
 	}
-	.overlay-horizontal-right figcaption  {
+
+	.overlay-horizontal-right figcaption {
 		justify-content: flex-end;
 	}
+
 	.caption-vertical-middle figcaption .dlx-photo-block__caption-inner {
 		justify-content: center;
 	}
-	.caption-vertical-top  figcaption .dlx-photo-block__caption-inner {
+
+	.caption-vertical-top figcaption .dlx-photo-block__caption-inner {
 		justify-content: flex-start;
 	}
-	.caption-vertical-bottom  figcaption .dlx-photo-block__caption-inner {
+
+	.caption-vertical-bottom figcaption .dlx-photo-block__caption-inner {
 		justify-content: flex-end;
 	}
-	.caption-horizontal-center  figcaption  .dlx-photo-block__caption-inner{
+
+	.caption-horizontal-center figcaption .dlx-photo-block__caption-inner {
 		align-items: center;
 		text-align: center;
 	}
-	.caption-horizontal-left  figcaption .dlx-photo-block__caption-inner {
+
+	.caption-horizontal-left figcaption .dlx-photo-block__caption-inner {
 		align-items: flex-start;
 		text-align: left;
 	}
-	.caption-horizontal-right  figcaption .dlx-photo-block__caption-inner {
+
+	.caption-horizontal-right figcaption .dlx-photo-block__caption-inner {
 		align-items: flex-end;
 		text-align: right;
 	}
 }
+
 .dlx-photo-block__caption-wrapper figcaption.dlx-photo-block__caption {
 	display: flex;
 	box-sizing: border-box;
 	margin-block: 0;
 	/* Set color for Text elements */
-	color: var( --photo-block-caption-text-color, inherit );
-	font-family: var( --photo-block-caption-font-family, inherit );
-	font-size: var( --photo-block-caption-font-size, 16px );
-	font-weight: var( --photo-block-caption-font-weight, inherit );
-	line-height: var( --photo-block-caption-line-height, inherit );
-	text-transform: var( --photo-block-caption-text-transform, inherit );
-	letter-spacing: var( --photo-block-caption-letter-spacing, inherit );
-	text-align: var( --photo-block-caption-text-align, center );
+	color: var(--photo-block-caption-text-color, inherit);
+	font-family: var(--photo-block-caption-font-family, inherit);
+	font-size: var(--photo-block-caption-font-size, 16px);
+	font-weight: var(--photo-block-caption-font-weight, inherit);
+	line-height: var(--photo-block-caption-line-height, inherit);
+	text-transform: var(--photo-block-caption-text-transform, inherit);
+	letter-spacing: var(--photo-block-caption-letter-spacing, inherit);
+	text-align: var(--photo-block-caption-text-align, center);
 
 	a {
-		color: var( --photo-block-caption-link-color, inherit );
+		color: var(--photo-block-caption-link-color, inherit);
 
 		&:hover {
-			color: var( --photo-block-caption-link-color-hover, inherit )
-		
+			color: var(--photo-block-caption-link-color-hover, inherit)
 		}
 	}
 }
+
 .dlx-photo-caption-block__inner-blocks {
 	z-index: 20;
 }
+
 .dlx-photo-block__caption-wrapper figcaption.dlx-photo-block__caption .dlx-photo-block__caption-inner {
 	box-sizing: border-box;
-	width: var( --photo-block-caption-width, 100% );
-	height: var( --photo-block-caption-height, unset );
-	min-width: var( --photo-block-caption-min-width, unset );
-	min-height: var( --photo-block-caption-min-height, unset );
-	max-width: var( --photo-block-caption-max-width, unset );
-	max-height: var( --photo-block-caption-max-height, unset );
-	background: var( --photo-block-caption-background-color );
-	padding: var( --photo-block-caption-padding, 0 );
-	margin: var( --photo-block-caption-margin, 0 );
-	border-radius: var( --photo-block-caption-border-radius, 0 );
-	border-top: var( --photo-block-caption-border-top, 0 );
-	border-right: var( --photo-block-caption-border-right, 0 );
-	border-bottom: var( --photo-block-caption-border-bottom, 0 );
-	border-left: var( --photo-block-caption-border-left, 0 );
+	width: var(--photo-block-caption-width, 100%);
+	height: var(--photo-block-caption-height, unset);
+	min-width: var(--photo-block-caption-min-width, unset);
+	min-height: var(--photo-block-caption-min-height, unset);
+	max-width: var(--photo-block-caption-max-width, unset);
+	max-height: var(--photo-block-caption-max-height, unset);
+	background: var(--photo-block-caption-background-color);
+	padding: var(--photo-block-caption-padding, 0);
+	margin: var(--photo-block-caption-margin, 0);
+	border-radius: var(--photo-block-caption-border-radius, 0);
+	border-top: var(--photo-block-caption-border-top, 0);
+	border-right: var(--photo-block-caption-border-right, 0);
+	border-bottom: var(--photo-block-caption-border-bottom, 0);
+	border-left: var(--photo-block-caption-border-left, 0);
 	z-index: 10;
 }
+
 .dlx-photo-caption-block.wp-block {
 	margin-top: 0;
 	margin-right: 0;
 	margin-bottom: 0;
 	margin-left: 0;
 }
+
 .dlx-photo-block__caption-wrapper .aligncenter .dlx-photo-block__caption-inner {
 	justify-content: center;
 }
+
 .dlx-photo-block__caption-wrapper .alignleft .dlx-photo-block__caption-inner {
 	justify-content: flex-start;
 }
+
 .dlx-photo-block__caption-wrapper .alignright .dlx-photo-block__caption-inner {
 	justify-content: flex-end;
 }
+
 .dlx-photo-block__caption-overlay {
 	box-sizing: border-box;
-	border-top: var( --photo-block-caption-border-top, 0 );
-	border-right: var( --photo-block-caption-border-right, 0 );
-	border-bottom: var( --photo-block-caption-border-bottom, 0 );
-	border-left: var( --photo-block-caption-border-left, 0 );
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	border-top: var(--photo-block-caption-border-top, 0);
+	border-right: var(--photo-block-caption-border-right, 0);
+	border-bottom: var(--photo-block-caption-border-bottom, 0);
+	border-left: var(--photo-block-caption-border-left, 0);
 	overflow: hidden;
 }
+
 .dlx-photo-block__caption-overlay:before {
 	transition: background 0.35s ease-in-out;
 	display: block;
@@ -571,13 +662,15 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 	width: 100%;
 	height: 100%;
 	z-index: 1;
-	background: var( --photo-block-caption-overlay-background-color );
-	border-radius: var( --photo-block-caption-overlay-border-radius, 0 );
+	background: var(--photo-block-caption-overlay-background-color);
+	border-radius: var(--photo-block-caption-overlay-border-radius, 0);
 }
-.dlx-photo-block__caption-wrapper:hover figcaption:before {
-	background: var( --photo-block-caption-overlay-background-color-hover );
+
+.dlx-photo-block__caption-wrapper:hover .dlx-photo-block__caption-overlay:before {
+	background: var(--photo-block-caption-overlay-background-color-hover);
 }
-.dlx-photo-block__caption-overlay.overlay-type-gradient figcaption:before {
+
+.dlx-photo-block__caption-overlay.overlay-type-gradient:before {
 	transition: opacity 0.35s ease-in-out;
 	display: block;
 	content: '';
@@ -589,10 +682,11 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 	width: 100%;
 	height: 100%;
 	z-index: 1;
-	background-image: var( --photo-block-caption-overlay-background-gradient );
-	opacity: var( --photo-block-caption-overlay-background-gradient-opacity );
+	background-image: var(--photo-block-caption-overlay-background-gradient);
+	opacity: var(--photo-block-caption-overlay-background-gradient-opacity);
 }
-.dlx-photo-block__caption-wrapper.overlay-display-hover.overlay-type-gradient:hover figcaption:before {
+
+.dlx-photo-block__caption-wrapper.overlay-display-hover.overlay-type-gradient:hover .dlx-photo-block__caption-overlay:before {
 	transition: opacity 0.35s ease-in-out;
 	display: block;
 	content: '';
@@ -604,14 +698,15 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 	width: 100%;
 	height: 100%;
 	z-index: 1;
-	background-image: var( --photo-block-caption-overlay-background-gradient );
-	opacity: var( --photo-block-caption-overlay-background-gradient-opacity );
+	background-image: var(--photo-block-caption-overlay-background-gradient);
+	opacity: var(--photo-block-caption-overlay-background-gradient-opacity);
 }
+
 .dlx-photo-block__caption-overlay.overlay-type-gradient:hover:before {
-	opacity: var( --photo-block-caption-overlay-background-gradient-opacity-hover );
+	opacity: var(--photo-block-caption-overlay-background-gradient-opacity-hover);
 }
 
-.dlx-photo-block__caption-overlay.overlay-type-image figcaption:before {
+.dlx-photo-block__caption-overlay.overlay-type-image:before {
 	transition: opacity 0.35s ease-in-out;
 	display: block;
 	content: '';
@@ -624,15 +719,16 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 	height: 100%;
 	z-index: 1;
 
-	background-color: var( --photo-block-caption-overlay-background-image-color );
-	background-image: var( --photo-block-caption-overlay-background-image-url, unset );
-	background-position: var( --photo-block-caption-overlay-background-image-position, center );
-	background-repeat: var( --photo-block-caption-overlay-background-image-repeat, no-repeat );
-	background-size: var( --photo-block-caption-overlay-background-size, cover );
-	opacity: var( --photo-block-caption-overlay-background-image-opacity, 1 );
+	background-color: var(--photo-block-caption-overlay-background-image-color);
+	background-image: var(--photo-block-caption-overlay-background-image-url, unset);
+	background-position: var(--photo-block-caption-overlay-background-image-position, center);
+	background-repeat: var(--photo-block-caption-overlay-background-image-repeat, no-repeat);
+	background-size: var(--photo-block-caption-overlay-background-size, cover);
+	opacity: var(--photo-block-caption-overlay-background-image-opacity, 1);
 }
-.dlx-photo-block__caption-overlay.overlay-type-image:hover figcaption:before {
-	opacity: var( --photo-block-caption-overlay-background-image-opacity-hover );
+
+.dlx-photo-block__caption-overlay.overlay-type-image:hover:before {
+	opacity: var(--photo-block-caption-overlay-background-image-opacity-hover);
 }
 
 /* Set a min-width for the photo container */
@@ -641,25 +737,29 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 	justify-content: center;
 	margin: 0 auto;
 }
+
 .is-layout-small {
 	.dlx-photo-block__upload-types__container {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
 		row-gap: 15px;
-	
+
 		button {
 			width: 100%;
 			margin-right: 0 !important;
 			justify-content: center !important;
 		}
 	}
+
 	.dlx-photo-block__upload-target__container {
 		display: none !important;
 	}
+
 	.dlx-photo-block__is-uploading .dlx-photo-block__upload-target__container {
 		display: block !important;
 	}
+
 	.dlx-photo-block__upload-types-url__container {
 		display: grid;
 		grid-template-columns: 1fr;
@@ -673,38 +773,44 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 	border: 1px solid #333;
 	padding: 35px;
 }
+
 .dlx-photo-block__image:not(.has-css-gram) {
-	filter: blur( var( --photo-block-blur, 0 ) );
+	filter: blur(var(--photo-block-blur, 0));
 }
 
 /* Hide on Desktop */
 .dlx-photo-block__container.hide-on-mobile {
-	@media (max-width: 768px) {
+	@media (max-width: 767px) {
 		display: none;
 	}
 }
+
 .dlx-photo-block__container.hide-on-desktop {
-	@media (min-width: 769px) {
+	@media (min-width: 1025px) {
 		display: none;
 	}
 }
+
 .dlx-photo-block__container.hide-on-tablet {
-	@media (min-width: 769px) and (max-width: 1024px) {
+	@media (min-width: 768px) and (max-width: 1024px) {
 		display: none;
 	}
 }
+
 .dlx-photo-block__caption-wrapper.hide-on-mobile {
-	@media (max-width: 768px) {
+	@media (max-width: 767px) {
 		display: none;
 	}
 }
+
 .dlx-photo-block__caption-wrapper.hide-on-desktop {
-	@media (min-width: 769px) {
+	@media (min-width: 1025px) {
 		display: none;
 	}
 }
+
 .dlx-photo-block__caption-wrapper.hide-on-tablet {
-	@media (min-width: 769px) and (max-width: 1024px) {
+	@media (min-width: 768px) and (max-width: 1024px) {
 		display: none;
 	}
 }

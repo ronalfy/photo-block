@@ -118,7 +118,7 @@ const GlobalStylesContainer = ( props ) => {
 						message: data.message,
 					} );
 					createErrorNotice(
-						__( 'There was an error saving the global style CSS file.', 'photo-block' ),
+						__( 'There was an error updating global styles.', 'photo-block' ),
 						{
 							type: 'snackbar',
 						}
@@ -127,7 +127,7 @@ const GlobalStylesContainer = ( props ) => {
 					return;
 				}
 				createSuccessNotice(
-					__( 'Global style CSS File generated successfully.', 'photo-block' ),
+					__( 'Global styles updated successfully.', 'photo-block' ),
 					{
 						type: 'snackbar',
 					}
@@ -139,7 +139,7 @@ const GlobalStylesContainer = ( props ) => {
 					message: error.message,
 				} );
 				createErrorNotice(
-					__( 'There was san error saving the global style CSS file.', 'photo-block' ),
+					__( 'There was an error updating global styles.', 'photo-block' ),
 					{
 						type: 'snackbar',
 					}

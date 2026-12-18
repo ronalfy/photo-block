@@ -587,110 +587,14 @@ class Global_Styles {
 				)
 			);
 		}
-		// Let's see if there's already a global styles file.
-		$upload_dir = wp_upload_dir();
-		$upload_dir = trailingslashit( $upload_dir['basedir'] );
-		$upload_dir = trailingslashit( $upload_dir . 'photo-block/' );
 
-		if ( file_exists( $upload_dir . 'global-styles.css' ) ) {
-			// Check to see if we need to cache bust based on constant and option.
-			$cache_bust              = defined( 'DLX_PHOTO_BLOCK_CACHE_VERSION' ) ? DLX_PHOTO_BLOCK_CACHE_VERSION : false;
-			$last_cache_bust_version = get_option( 'dlx_pb_cache_bust_version', false );
+		// Global styles are applied at runtime from saved preset data. No CSS file is written.
+		wp_cache_delete( 'dlx_pb_global_styles_posts', 'photo-block' );
 
-			/**
-			 * Filter to allow clearing the global styles cache.
-			 *
-			 * @param bool $can_clear_cache Whether or not to clear the cache.
-			 *
-			 * @since 1.0.0
-			 */
-			$can_clear_cache = apply_filters( 'dlx_photo_block_clear_global_styles_cache', false );
-
-			// Remove file if can clear cache or cache bust version is different.
-			if ( $cache_bust !== $last_cache_bust_version || $can_clear_cache ) {
-				wp_delete_file( $upload_dir . 'global-styles.css' );
-				// Update the option.
-				update_option( 'dlx_pb_cache_bust_version', $cache_bust );
-
-				// Clear WP cache.
-				$cache_keys = array(
-					'dlx_pb_default_global_styles',
-					'dlx_pb_global_styles_posts',
-				);
-
-				wp_cache_delete_multiple( $cache_keys, 'photo-block' );
-			}
-		}
-
-		// Get the global styles from cache.
-		$global_styles = wp_cache_get( 'dlx_pb_global_styles_posts', 'photo-block' );
-
-		if ( false === $global_styles ) {
-			// Begin generating global styles for the file.
-			$post_args = array(
-				'post_type'      => 'dlx_pb_global_styles',
-				'post_status'    => 'publish',
-				'posts_per_page' => 50, /* lets hope there's not more than this */
-				'order'          => 'ASC',
-				'orderby'        => 'title',
-			);
-			$posts     = get_posts( $post_args );
-
-			wp_cache_set( 'dlx_pb_global_styles_posts', $posts, 'photo-block', 12 * HOUR_IN_SECONDS );
-			$global_styles = $posts;
-
-			// If there are no global styles, return.
-			if ( empty( $posts ) ) {
-				return;
-			}
-		}
-
-		// Loop through global styles, extract attributes.
-		$css_string = '';
-		foreach ( $global_styles as $global_style ) {
-			$content_attributes = json_decode( $global_style->post_content, true );
-			$photo_attributes   = Functions::sanitize_array_recursive( $content_attributes['photoAttributes'] );
-			$caption_attributes = Functions::sanitize_array_recursive( $content_attributes['captionAttributes'] );
-			$css_class          = sanitize_text_field( get_post_meta( $global_style->ID, '_dlx_pb_css_class', true ) );
-			$css_string        .= Functions::generate_photo_block_css( $photo_attributes, $css_class, true );
-			if ( ! empty( $caption_attributes ) ) {
-				$css_string .= Functions::generate_photo_block_caption_css( $caption_attributes, $css_class, true );
-			}
-		}
-
-		/**
-		 * Filter to allow adding additional global styles.
-		 *
-		 * @param string $css_string The CSS string.
-		 * @param array  $photo_attributes The photo attributes.
-		 * @param array  $caption_attributes The caption attributes.
-		 *
-		 * @since 1.0.0
-		 */
-		$css_string = apply_filters( 'dlx_photo_block_global_styles_css', $css_string, $photo_attributes, $caption_attributes );
-
-		// Strip all excess whitespace.
-		$css_string = preg_replace( '/\s+/', ' ', $css_string );
-
-		// Write the CSS to the file.
-		global $wp_filesystem;
-		if ( ! is_a( $wp_filesystem, 'WP_Filesystem_Base' ) ) {
-			require_once ABSPATH . '/wp-admin/includes/file.php';
-			WP_Filesystem();
-		}
-
-		// Check if photo-block directory exists, if not create it.
-		if ( ! $wp_filesystem->is_dir( $upload_dir ) ) {
-			$wp_filesystem->mkdir( $upload_dir );
-		}
-
-		$wp_filesystem->put_contents( $upload_dir . 'global-styles.css', $css_string, FS_CHMOD_FILE );
-
-		// Generate new version number for version caching.
-		$new_version = sanitize_text_field( \wp_generate_password( 12, false, false ) );
-		update_option( 'dlx_pb_global_style_version', $new_version );
-
-		// Send json response.
-		wp_send_json_success( array( 'message' => __( 'Global styles generated.', 'photo-block' ) ) );
+		wp_send_json_success(
+			array(
+				'message' => __( 'Global styles updated.', 'photo-block' ),
+			)
+		);
 	}
 }
