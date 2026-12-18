@@ -41,7 +41,8 @@ const HeadingIconResponsive = ( props ) => {
 						} ) }
 						onClick={ () => setDeviceType( 'Desktop' ) }
 						icon={ <Monitor /> }
-						label={ __( 'Desktop', 'deluxe-photo-gallery' ) }
+						label={ __( 'Desktop', 'photo-block' ) }
+						size="compact"
 					/>
 					<Button
 						className={ classnames( 'dlx-photo-block__heading-icon-responsive-icon', {
@@ -49,7 +50,8 @@ const HeadingIconResponsive = ( props ) => {
 						} ) }
 						onClick={ () => setDeviceType( 'Tablet' ) }
 						icon={ <Tablet /> }
-						label={ __( 'Tablet', 'deluxe-photo-gallery' ) }
+						label={ __( 'Tablet', 'photo-block' ) }
+						size="compact"
 					/>
 					<Button
 						className={ classnames( 'dlx-photo-block__heading-icon-responsive-icon', {
@@ -57,7 +59,8 @@ const HeadingIconResponsive = ( props ) => {
 						} ) }
 						onClick={ () => setDeviceType( 'Mobile' ) }
 						icon={ <Smartphone /> }
-						label={ __( 'Mobile', 'deluxe-photo-gallery' ) }
+						label={ __( 'Mobile', 'photo-block' ) }
+						size="compact"
 					/>
 				</ButtonGroup>
 			</div>
