@@ -2,23 +2,15 @@
 .photo-block-typography-picker {
 	padding: 0;
 
-	> .components-base-control__field {
+	>.components-base-control__field {
 		overflow: hidden;
-	}
-
-	.components-text-control__input,
-	.components-text-control__input.is-next-40px-default-size {
-		height: unset;
-	}
-	.components-select-control__input {
-		min-height: unset !important;
-		height: unset !important;
 	}
 
 	.components-base-control {
 		padding-bottom: 0 !important; // override core styles.
 		margin-bottom: 0 !important; // override core styles.
 	}
+
 	.components-base-control__field {
 		padding-bottom: 0;
 		margin-bottom: 0;
@@ -28,7 +20,8 @@
 		margin-bottom: 10px;
 	}
 
-	.photo-block-typography-picker__row__col-2 { /* there's a hidden div that has zero space */
+	.photo-block-typography-picker__row__col-2 {
+		/* there's a hidden div that has zero space */
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		grid-gap: 10px;
@@ -36,18 +29,22 @@
 
 		.photo-block-typography-picker__row_item.photo-block-units {
 			display: grid;
-			grid-template-columns: 75px 0 36px;
+			grid-template-columns: 75px 0 40px;
 			column-gap: 0;
 			align-items: end;
 
 			.components-button {
 				font-size: 13px;
 				line-height: normal;
-				padding: 6px 8px;
-				max-height: 30px;
+				padding: 0 6px;
+				width: 40px;
+				min-width: 40px;
+				height: 40px;
+				max-height: 40px;
+				margin-top: 0;
 			}
 		}
-		
+
 	}
 }
 
@@ -81,8 +78,9 @@
 .photo-block-typography-panel-row {
 	display: block;
 }
-.photo-block-typography-picker-wrapper > div {
-	
+
+.photo-block-typography-picker-wrapper>div {
+
 
 	.photo-block-typography-component-label {
 		font-size: 13px;
@@ -112,6 +110,7 @@
 		}
 	}
 }
+
 .photo-block-component-typography-popup {
 	min-width: 250px;
 	max-width: 250px;

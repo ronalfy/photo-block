@@ -1,6 +1,6 @@
 .dlx-photo-block__custom-attributes-control__attribute {
 	display: grid;
-	grid-template-columns: 1fr 1fr 32px;
+	grid-template-columns: 1fr 1fr 40px;
 	grid-gap: 4px;
 	align-items: end;
 	margin-top: 10px;
@@ -13,10 +13,16 @@
 	.components-base-control {
 		margin-bottom: 0;
 	}
+
 	.components-base-control__field {
 		margin-bottom: 0;
 	}
+
 	.components-button {
-		max-height: 30px;
+		width: 40px;
+		min-width: 40px;
+		height: 40px;
+		max-height: 40px;
+		padding: 0;
 	}
 }
