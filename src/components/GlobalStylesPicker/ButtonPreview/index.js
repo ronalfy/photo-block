@@ -12,12 +12,11 @@ import { useState } from '@wordpress/element';
 
 import { createBlock } from '@wordpress/blocks';
 
-import { useSelect, useDispatch, select } from '@wordpress/data';
+import { useDispatch, select } from '@wordpress/data';
 
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
 
-import globalStylesStore from '../../../store/global-styles';
 import { blockStore } from '../../../store/index';
 import PhotoBlockPreview from './photo-block-preview';
 import ErrorBoundary from '../../ErrorBoundary';
@@ -33,14 +32,6 @@ const GlobalStylesButtonPreview = ( props ) => {
 	const [ buttonRef, setButtonRef ] = useState( null );
 	const [ showPopOver, setShowPopOver ] = useState( false );
 	const [ blockPreview, setBlockPreview ] = useState( null );
-
-	const {
-		getGlobalStyleBySlug,
-	} = useSelect( ( newSelect ) => {
-		return {
-			getGlobalStyleBySlug: newSelect( globalStylesStore ).getGlobalStyleBySlug,
-		};
-	} );
 
 	const {
 		setHasCaption,
@@ -77,17 +68,9 @@ const GlobalStylesButtonPreview = ( props ) => {
 							setHasCaption( true );
 							hasCaption = true;
 						}
-						const globalStyleObject = getGlobalStyleBySlug( globalStyle.slug );
 						props.setAttributes( {
-							...globalStyleObject.content.photoAttributes,
 							globalStyle: globalStyle.slug,
 							hasCaption,
-							imageSize: attributes.imageSizeOverride ? attributes.imageSize : globalStyleObject.content?.photoAttributes?.imageSize || 'full',
-							mediaLinkType: attributes.mediaLinkOverride ? attributes.mediaLinkType : globalStyleObject.content?.photoAttributes?.mediaLinkType || 'none',
-							mediaLinkTitle: globalStyleObject.content?.photoAttributes?.mediaLinkTitle || '',
-							lightboxCaption: globalStyleObject.content?.photoAttributes?.lightboxCaption || '',
-							lightboxEnabled: globalStyleObject.content?.photoAttributes?.lightboxEnabled || false,
-							lightboxShowCaption: globalStyleObject.content?.photoAttributes?.lightboxShowCaption || false,
 						} );
 
 						// Try to get children of the block (caption).
@@ -95,25 +78,24 @@ const GlobalStylesButtonPreview = ( props ) => {
 
 						// Get any exising caption blocks.
 						const captionBlock = children.find( ( block ) => 'dlxplugins/photo-caption-block' === block.name );
-
-						// Get unique ID for the photo block.
-						const uniqueIdAttribute = props.attributes.uniqueId;
-						const captionAttributes = {
-							...globalStyle.content.captionAttributes,
-							...{ globalStyle: globalStyle.slug },
-						};
+						const captionAttributes = globalStyle.content.captionAttributes || {};
 
 						// If there is no caption block, but there are attributes to apply, create one.
-						if ( ! captionBlock && ( Object.keys( globalStyle.content.captionAttributes ).length > 1 || globalStyle.content.captionAttributes.length > 1 ) ) {
-							const newBlocks = createBlock( 'dlxplugins/photo-caption-block', captionAttributes );
+						if ( ! captionBlock && Object.keys( captionAttributes ).length > 0 ) {
+							const newBlocks = createBlock( 'dlxplugins/photo-caption-block', {
+								globalStyle: globalStyle.slug,
+								uniqueId: props.attributes.uniqueId,
+							} );
 							insertBlock( newBlocks, undefined, props.clientId );
 							props.setAttributes( { hasCaption: true } );
 						}
 
-						// If there is a caption block and attributes to apply, apply them.
-						if ( captionBlock && ( Object.keys( captionAttributes ).length > 1 || captionAttributes.length > 1 ) ) {
-							const captionBlockAttributes = { ...captionAttributes, ...uniqueIdAttribute };
-							updateBlockAttributes( captionBlock.clientId, captionBlockAttributes );
+						// If there is a caption block, point it at the same global style.
+						if ( captionBlock ) {
+							updateBlockAttributes( captionBlock.clientId, {
+								globalStyle: globalStyle.slug,
+								uniqueId: props.attributes.uniqueId,
+							} );
 						}
 					} }
 					onMouseEnter={ () => handlePopoverOpen( true ) }

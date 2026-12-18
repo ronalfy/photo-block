@@ -1,12 +1,12 @@
 import './editor.scss';
 
 import classnames from 'classnames';
-import { useEffect, useRef } from '@wordpress/element';
+import { useEffect, useMemo, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 import { useResizeObserver } from '@wordpress/compose';
 import { useDispatch, useSelect, dispatch, select } from '@wordpress/data';
-import { doAction } from '@wordpress/hooks';
+import { applyFilters, doAction } from '@wordpress/hooks';
 import {
 	useBlockProps,
 	useInnerBlocksProps,
@@ -145,13 +145,27 @@ const PhotoBlock = ( props ) => {
 		setPhotoMode( attributes.photoMode );
 	}, [] );
 
+	const globalStyleData = useSelect(
+		( newSelect ) => newSelect( globalStylesStore ).getGlobalStyleBySlug( props.attributes.globalStyle ),
+		[ props.attributes.globalStyle ]
+	);
+	const mergedAttributes = useMemo( () => {
+		return applyFilters(
+			'dlx_photo_block_attributes',
+			props.attributes || {},
+			props.attributes.globalStyle,
+			clientId,
+			'photo'
+		);
+	}, [ props.attributes, clientId, globalStyleData ] );
+
 	const {
 		uniqueId,
 		align,
 		globalStyle,
 		photoDropShadow,
 		photoPosition,
-	} = props.attributes;
+	} = mergedAttributes;
 
 	const { globalStyleCSSClassName } = useSelect( ( newSelect ) => {
 		const maybeGlobalStyle = newSelect( globalStylesStore ).getGlobalStyleBySlug( globalStyle );

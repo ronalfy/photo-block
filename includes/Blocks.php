@@ -587,9 +587,8 @@ class Blocks {
 				$photo_attributes       = $global_style_content['photoAttributes'] ?? array();
 				$photo_attributes       = Functions::sanitize_array_recursive( $photo_attributes );
 
-				if ( isset( $attributes['imageSizeOverride'] ) && false !== (bool) $attributes['imageSizeOverride'] ) {
-					$photo_attributes['imageSize'] = $attributes['imageSize'];
-				}
+				// Image identity stays with the block, even for older presets.
+				unset( $photo_attributes['imageData'], $photo_attributes['photoMode'], $photo_attributes['imageSize'], $photo_attributes['imageSizeOverride'] );
 
 				if ( isset( $attributes['mediaLinkOverride'] ) && false !== (bool) $attributes['mediaLinkOverride'] ) {
 					$photo_attributes['mediaLinkType']       = $attributes['mediaLinkType'];

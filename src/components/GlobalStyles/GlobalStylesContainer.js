@@ -174,29 +174,30 @@ const GlobalStylesContainer = ( props ) => {
 		// Get unique ID for the caption block.
 		const children = select( 'core/block-editor' ).getBlocksByClientId( clientId )[ 0 ]?.innerBlocks || [];
 		const captionBlock = children.find( ( block ) => 'dlxplugins/photo-caption-block' === block.name );
+		const captionAttributes = currentGlobalStyle.content.captionAttributes || {};
+		const hasCaption = Boolean( currentGlobalStyle.content.photoAttributes?.hasCaption || attributes.hasCaption );
 
-		// Get unique ID for the photo block.
-		const uniqueIdAttribute = { uniqueId };
-		const photoBlockAttributes = { ...currentGlobalStyle.content.photoAttributes, ...uniqueIdAttribute };
-		const captionAttributes = currentGlobalStyle.content.captionAttributes;
-
-		// Apply attributes for current photo block.
-		setAttributes( photoBlockAttributes );
-
-		// Set the global style attribute.
-		setAttributes( { globalStyle: globalStyleSlug } );
+		// Apply the style slug and keep photo identity on the block.
+		setAttributes( {
+			globalStyle: globalStyleSlug,
+			hasCaption,
+		} );
 
 		// If there is no caption block, but there are attributes to apply, create one.
-		if ( ! captionBlock && captionAttributes ) {
-			setAttributes( { hasCaption: true } );
-			const newBlocks = createBlock( 'dlxplugins/photo-caption-block', captionAttributes );
+		if ( ! captionBlock && captionAttributes && Object.keys( captionAttributes ).length > 0 ) {
+			const newBlocks = createBlock( 'dlxplugins/photo-caption-block', {
+				globalStyle: globalStyleSlug,
+				uniqueId,
+			} );
 			insertBlock( newBlocks, undefined, clientId );
 		}
 
-		// If there is a caption block and attributes to apply, apply them.
-		if ( captionBlock && captionAttributes ) {
-			const captionBlockAttributes = { ...captionAttributes, ...uniqueIdAttribute };
-			updateBlockAttributes( captionBlock.clientId, captionBlockAttributes );
+		// If there is a caption block, point it at the same global style.
+		if ( captionBlock ) {
+			updateBlockAttributes( captionBlock.clientId, {
+				globalStyle: globalStyleSlug,
+				uniqueId,
+			} );
 		}
 	};
 	const savedPresets = getGlobalStyles();

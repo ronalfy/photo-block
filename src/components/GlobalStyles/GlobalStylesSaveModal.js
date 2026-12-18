@@ -144,14 +144,9 @@ const GlobalStylesSaveModal = ( props ) => {
 		// Get any exising caption blocks.
 		const captionBlock = children.find( ( block ) => 'dlxplugins/photo-caption-block' === block.name );
 
-		// Get unique ID for the photo block.
-		const uniqueIdAttribute = currentBlock.attributes.uniqueId;
-		const captionAttributes = {
-			...globalStyle.content.captionAttributes,
-			...{ globalStyle: globalStyle.slug },
-		};
+		const captionAttributes = globalStyle.content?.captionAttributes || {};
 
-		// Set global style for parent block.
+		// Set global style for parent block and keep photo identity in place.
 		updateBlockAttributes( currenBlockClientId, {
 			date: new Date().getTime(),
 			globalStyle: globalStyle.slug,
@@ -159,15 +154,20 @@ const GlobalStylesSaveModal = ( props ) => {
 		} );
 
 		// If there is no caption block, but there are attributes to apply, create one.
-		if ( ! captionBlock && ( Object.keys( globalStyle.content.captionAttributes ).length > 1 || globalStyle.content.captionAttributes.length > 1 ) ) {
-			const newBlocks = createBlock( 'dlxplugins/photo-caption-block', captionAttributes );
+		if ( ! captionBlock && Object.keys( captionAttributes ).length > 0 ) {
+			const newBlocks = createBlock( 'dlxplugins/photo-caption-block', {
+				globalStyle: globalStyle.slug,
+				uniqueId: currentBlock.attributes.uniqueId,
+			} );
 			insertBlock( newBlocks, undefined, currenBlockClientId );
 		}
 
-		// If there is a caption block and attributes to apply, apply them.
-		if ( captionBlock && ( captionAttributes || captionAttributes.length > 0 ) ) {
-			const captionBlockAttributes = { ...captionAttributes, ...uniqueIdAttribute };
-			updateBlockAttributes( captionBlock.clientId, captionBlockAttributes );
+		// If there is a caption block, point it at the same global style.
+		if ( captionBlock ) {
+			updateBlockAttributes( captionBlock.clientId, {
+				globalStyle: globalStyle.slug,
+				uniqueId: currentBlock.attributes.uniqueId,
+			} );
 		}
 	};
 
@@ -215,9 +215,9 @@ const GlobalStylesSaveModal = ( props ) => {
 						type: 'snackbar',
 					}
 				);
-				applyGlobalStyle( data, data.slug );
-				setGlobalStyleRefresh( new Date().getTime() );
 				setGlobalStyle( data, data.slug );
+				setGlobalStyleRefresh( new Date().getTime() );
+				applyGlobalStyle( data, data.slug );
 				setIsSaving( false );
 				setSavingPreset( false );
 
@@ -268,13 +268,13 @@ const GlobalStylesSaveModal = ( props ) => {
 					setIsSaving( false );
 					return;
 				}
-				applyGlobalStyle( newData, newData.slug );
 				setGlobalStyle( newData, newData.slug );
+				setGlobalStyleRefresh( new Date().getTime() );
+				applyGlobalStyle( newData, newData.slug );
+				maybeRefreshBlocks( newData );
 				setIsSaving( false );
 				setSavingPreset( false );
 				props.generateGlobalStyle();
-				setGlobalStyleRefresh( new Date().getTime() );
-				maybeRefreshBlocks( newData );
 
 				createSuccessNotice(
 					__( 'Global style saved successfully.', 'photo-block' ),
@@ -294,43 +294,34 @@ const GlobalStylesSaveModal = ( props ) => {
 	 * @param {Object} incomingData Incoming data from the server.
 	 */
 	const maybeRefreshBlocks = ( incomingData ) => {
-		// Get a list of all photo blocks.
-		const photoBlocks = select( 'core/block-editor' ).getBlocks().filter( ( block ) => {
-			return 'dlxplugins/photo-block' === block.name;
-		} );
-		// Now for each that has a global style, let's force an attribute update.
-		photoBlocks.forEach( ( block ) => {
-			const { globalStyle, uniqueId } = block.attributes;
-			const captionPosition = incomingData.content.captionAttributes.captionPosition;
+		const slug = incomingData?.slug;
+		if ( ! slug ) {
+			return;
+		}
 
-			// Get the caption block attributes, if any.
-			let currentBlock = select( 'core/block-editor' ).getBlocksByClientId( parentClientId )[ 0 ];
-			let parentClientId = currentBlock.clientId;
+		const { getClientIdsWithDescendants, getBlock } = select( 'core/block-editor' );
+		const clientIds = getClientIdsWithDescendants();
 
-			// If the current block is a caption, select the parent block's clientId instead.
-			if ( 'dlxplugins/photo-caption-block' === currentBlock.name ) {
-				const currentBlockClientId = select( 'core/block-editor' ).getBlockParents( clientId )[ 0 ];
-				currentBlock = select( 'core/block-editor' ).getBlocksByClientId( currentBlockClientId )[ 0 ];
-				parentClientId = currentBlock.clientId;
+		clientIds.forEach( ( clientId ) => {
+			const block = getBlock( clientId );
+			if ( ! block || 'dlxplugins/photo-block' !== block.name ) {
+				return;
 			}
 
-			if ( globalStyle !== 'none' && '' !== globalStyle ) {
-				updateBlockAttributes( parentClientId, {
-					date: new Date().getTime(),
-					globalStyle,
-					captionPosition,
-				} );
+			if ( slug !== block.attributes.globalStyle ) {
+				return;
+			}
 
-				// Now get caption blocks and refresh.
-				const children = currentBlock.innerBlocks || [];
-				const captionBlock = children.find( ( innerBlock ) => 'dlxplugins/photo-caption-block' === innerBlock.name );
-				if ( captionBlock ) {
-					updateBlockAttributes( captionBlock.clientId, {
-						date: new Date().getTime(),
-						globalStyle,
-						captionPosition,
-					} );
-				}
+			updateBlockAttributes( clientId, {
+				date: String( Date.now() ),
+			} );
+
+			const captionBlock = ( block.innerBlocks || [] ).find( ( innerBlock ) => 'dlxplugins/photo-caption-block' === innerBlock.name );
+			if ( captionBlock ) {
+				updateBlockAttributes( captionBlock.clientId, {
+					date: String( Date.now() ),
+					globalStyle: slug,
+				} );
 			}
 		} );
 	};

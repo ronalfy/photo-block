@@ -176,6 +176,8 @@ class Global_Styles {
 				'uniqueId',
 				'screen',
 				'imageData',
+				'imageSize',
+				'imageSizeOverride',
 				'globalStyle',
 				'dataScreen',
 				'altText',
@@ -300,6 +302,8 @@ class Global_Styles {
 			'save_nonce'   => wp_create_nonce( 'dlx_photo_block_save_global_styles_' . $global_style->ID ),
 		);
 
+		self::purge_global_style_caches( $global_style->post_name );
+
 		// Return the preset name and slug.
 		wp_send_json_success( $return_global_style );
 	}
@@ -356,6 +360,8 @@ class Global_Styles {
 				'uniqueId',
 				'screen',
 				'imageData',
+				'imageSize',
+				'imageSizeOverride',
 				'dataScreen',
 				'altText',
 				'htmlAnchor',
@@ -453,6 +459,8 @@ class Global_Styles {
 			'save_nonce'   => wp_create_nonce( 'dlx_photo_block_save_global_styles_' . $global_style_id ),
 		);
 
+		self::purge_global_style_caches( $global_style->post_name );
+
 		// Send json response.
 		wp_send_json_success( $return_global_style );
 	}
@@ -505,6 +513,8 @@ class Global_Styles {
 			'save_nonce'   => wp_create_nonce( 'dlx_photo_block_save_global_styles_' . $global_style_id ),
 		);
 
+		self::purge_global_style_caches( $global_style->post_name );
+
 		// Send json response.
 		wp_send_json_success( $return_global_style );
 	}
@@ -525,8 +535,13 @@ class Global_Styles {
 			);
 		}
 
+		$global_style = get_post( $group_id );
+		$slug         = $global_style ? $global_style->post_name : '';
+
 		// Remove the post.
 		wp_delete_post( $group_id, true );
+
+		self::purge_global_style_caches( $slug );
 
 		// Retrieve all presets.
 		$return = self::return_saved_global_styles();
@@ -576,6 +591,36 @@ class Global_Styles {
 	}
 
 	/**
+	 * Delete cached global style lists and per-slug posts.
+	 *
+	 * @param string $slug Optional global style slug.
+	 */
+	private static function purge_global_style_caches( $slug = '' ) {
+		wp_cache_delete( 'dlx_pb_global_styles_posts', 'photo-block' );
+
+		if ( $slug ) {
+			wp_cache_delete( 'dlx_pb_global_style_' . sanitize_key( $slug ), 'photo-block' );
+			return;
+		}
+
+		$posts = get_posts(
+			array(
+				'post_type'      => 'dlx_pb_global_styles',
+				'post_status'    => 'publish',
+				'posts_per_page' => 100,
+				'fields'         => 'ids',
+			)
+		);
+
+		foreach ( $posts as $post_id ) {
+			$post = get_post( $post_id );
+			if ( $post ) {
+				wp_cache_delete( 'dlx_pb_global_style_' . sanitize_key( $post->post_name ), 'photo-block' );
+			}
+		}
+	}
+
+	/**
 	 * Generate the global styles.
 	 */
 	public static function generate_global_styles() {
@@ -589,7 +634,7 @@ class Global_Styles {
 		}
 
 		// Global styles are applied at runtime from saved preset data. No CSS file is written.
-		wp_cache_delete( 'dlx_pb_global_styles_posts', 'photo-block' );
+		self::purge_global_style_caches();
 
 		wp_send_json_success(
 			array(

@@ -173,9 +173,13 @@ const PhotoCaptionBlock = ( props ) => {
 	const blockUniqueId = context[ 'photo-block/uniqueId' ];
 	const globalStyle = context[ 'photo-block/globalStyle' ];
 
+	const globalStyleData = useSelect(
+		( newSelect ) => newSelect( globalStylesStore ).getGlobalStyleBySlug( globalStyle ),
+		[ globalStyle ]
+	);
 	const attributes = useMemo( () => {
 		return applyFilters( 'dlx_photo_block_attributes', props.attributes || {}, globalStyle, clientId, 'caption' );
-	}, [ props.attributes, globalStyle, clientId ] );
+	}, [ props.attributes, globalStyle, clientId, globalStyleData ] );
 
 	const {
 		setCaptionPosition,

@@ -63,6 +63,10 @@ const EditScreen = forwardRef( ( props, ref ) => {
 	const { setAttributes, innerBlockProps, clientId, blockUniqueId } = props;
 
 	const blockAttributes = props.attributes || {};
+	const globalStyleData = useSelect(
+		( newSelect ) => newSelect( globalStylesStore ).getGlobalStyleBySlug( blockAttributes.globalStyle ),
+		[ blockAttributes.globalStyle ]
+	);
 	const attributes = useMemo( () => {
 		return applyFilters(
 			'dlx_photo_block_attributes',
@@ -71,7 +75,7 @@ const EditScreen = forwardRef( ( props, ref ) => {
 			clientId,
 			'photo'
 		);
-	}, [ blockAttributes, clientId ] );
+	}, [ blockAttributes, clientId, globalStyleData ] );
 
 	const innerBlockCount = useSelect(
 		( coreSelect ) =>
