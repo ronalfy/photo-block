@@ -5,12 +5,13 @@
 		&.has-icon {
 			padding: 15px 20px;
 		}
-		
+
 
 		&:last-of-type {
 			margin-right: 0;
 		}
 	}
+
 	button.dlx-photo-block__upload-types__back.components-button {
 		color: #FFF;
 	}
@@ -33,16 +34,18 @@
 	label {
 		position: absolute;
 		left: -9999px;
-		clip: rect( 0 0 0 0 );
+		clip: rect(0 0 0 0);
 	}
+
 	button.components-button {
 		margin-right: 8px;
 		min-width: unset;
-		height: 30px;
+		height: 40px;
 		margin-left: 4px;
 		padding-left: 15px;
 		padding-right: 15px;
 		width: 100%;
+
 		&.has-icon {
 			padding: 20px 20px;
 		}
@@ -50,7 +53,7 @@
 		&.dlx-photo-block__upload-types-url__upload {
 			color: #FFFFFF;
 		}
-		
+
 
 		&:last-of-type {
 			margin-right: 0;
@@ -61,6 +64,3 @@
 		}
 	}
 }
-
-
-
