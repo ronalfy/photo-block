@@ -1,26 +1,27 @@
-module.exports = function (grunt) {
-	grunt.initConfig({
-		compress: {
-			main: {
-			  options: {
-				archive: 'photo-block.zip'
-			  },
-			  files: [
-				{src: ['photo-block.php'], dest: '/', filter: 'isFile'}, // includes files in path
-				{src: ['readme.txt'], dest: '/', filter: 'isFile'}, // includes files in path
-				{src: ['build/**'], dest: '/'}, // includes files in path and its subdirs
-				{src: ['dist/**'], dest: '/'}, // includes files in path and its subdirs
-				{src: ['assets/**'], dest: '/'}, // includes files in path and its subdirs
-				{src: ['lib/**'], dest: '/'}, // includes files in path and its subdirs
-				{src: ['includes/**'], dest: '/'}, // includes files in path and its subdirs
-			  ]
-			}
-		  }
-	  });
-	  grunt.registerTask('default', ["compress"]);
+module.exports = function( grunt ) {
+	const sharedZipFiles = [
+		{ src: [ 'photo-block.php' ], dest: 'photo-block/', filter: 'isFile' },
+		{ src: [ 'readme.txt' ], dest: 'photo-block/', filter: 'isFile' },
+		{ src: [ 'build/**' ], dest: 'photo-block/' },
+		{ src: [ 'dist/**' ], dest: 'photo-block/' },
+		{ src: [ 'assets/**' ], dest: 'photo-block/' },
+		{ src: [ 'lib/**' ], dest: 'photo-block/' },
+		{ src: [ 'includes/**' ], dest: 'photo-block/' },
+	];
 
- 
- 
+	grunt.initConfig( {
+		zip: {
+			production: {
+				options: {
+					archive: 'photo-block.zip',
+				},
+				files: sharedZipFiles,
+			},
+		},
+	} );
+
+	grunt.registerTask( 'default', [ 'zip:production' ] );
+
 	grunt.loadNpmTasks( 'grunt-contrib-compress' );
-   
- };
+	grunt.renameTask( 'compress', 'zip' );
+};
