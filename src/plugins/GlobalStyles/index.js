@@ -3,6 +3,7 @@ import { addFilter } from '@wordpress/hooks';
 import { select } from '@wordpress/data';
 import deepMerge from '../../utils/deepMerge';
 import { omitPhotoIdentity } from '../../utils/photoIdentity';
+import { omitLocalAdvancedKeys } from '../../utils/globalStyleLocalKeys';
 
 import globalStylesStore from '../../store/global-styles';
 
@@ -28,10 +29,10 @@ const returnRealtimeBlockAttributes = ( propAttributes, globalStyle, clientId, t
 
 	let newAttributes = {};
 	if ( 'caption' === type ) {
-		newAttributes = { ...maybeGlobalStyle.content.captionAttributes };
+		newAttributes = omitLocalAdvancedKeys( { ...maybeGlobalStyle.content.captionAttributes }, 'caption' );
 		newAttributes.globalStyle = globalStyle;
 	} else {
-		newAttributes = omitPhotoIdentity( { ...maybeGlobalStyle.content.photoAttributes } );
+		newAttributes = omitLocalAdvancedKeys( omitPhotoIdentity( { ...maybeGlobalStyle.content.photoAttributes } ), 'photo' );
 		if ( propAttributes.mediaLinkOverride ) {
 			newAttributes.mediaLinkOverride = propAttributes.mediaLinkOverride;
 			newAttributes.mediaLinkType = propAttributes.mediaLinkType;
@@ -57,7 +58,7 @@ const returnBlockAttributes = ( attributes, blockType ) => {
 				const globalStyle = select( globalStylesStore ).getGlobalStyleBySlug( attributes.globalStyle );
 
 				if ( Object.keys( globalStyle ).length > 0 ) {
-					const globalStyleAttributes = omitPhotoIdentity( { ...globalStyle.content.photoAttributes } );
+					const globalStyleAttributes = omitLocalAdvancedKeys( omitPhotoIdentity( { ...globalStyle.content.photoAttributes } ), 'photo' );
 
 					if ( true === attributes.mediaLinkOverride ) {
 						globalStyleAttributes.mediaLinkOverride = attributes.mediaLinkOverride;
@@ -83,7 +84,7 @@ const returnBlockAttributes = ( attributes, blockType ) => {
 				const globalStyle = select( globalStylesStore ).getGlobalStyleBySlug( attributes.globalStyle );
 
 				if ( Object.keys( globalStyle ).length > 0 ) {
-					const globalStyleAttributes = globalStyle.content.captionAttributes;
+					const globalStyleAttributes = omitLocalAdvancedKeys( { ...globalStyle.content.captionAttributes }, 'caption' );
 					return deepMerge( attributes, globalStyleAttributes );
 				}
 			}

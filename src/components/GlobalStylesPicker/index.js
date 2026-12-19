@@ -13,6 +13,7 @@ import { store as blockEditorStore } from '@wordpress/block-editor';
 import globalStylesStore from '../../store/global-styles';
 import GlobalStylesButtonPreview from './ButtonPreview';
 import { omitPhotoIdentity, pickPhotoIdentity } from '../../utils/photoIdentity';
+import { omitLocalAdvancedKeys, PHOTO_LOCAL_ADVANCED_KEYS, CAPTION_LOCAL_ADVANCED_KEYS } from '../../utils/globalStyleLocalKeys';
 
 const GlobalStylesPicker = ( props ) => {
 	const [ isRemoveModalOpen, setIsRemoveModalOpen ] = useState( false );
@@ -110,19 +111,27 @@ const GlobalStylesPicker = ( props ) => {
 
 										// Keep the current look, but leave photo identity on the block.
 										const photoAttributes = {
-											...omitPhotoIdentity( globalStyle.content.photoAttributes ),
+											...omitLocalAdvancedKeys( omitPhotoIdentity( globalStyle.content.photoAttributes ), 'photo' ),
 											...pickPhotoIdentity( props.attributes ),
 											uniqueId: props.attributes.uniqueId,
 											screen: props.attributes.screen,
 											dataScreen: props.attributes.dataScreen,
 											altText: props.attributes.altText,
-											htmlAnchor: props.attributes.htmlAnchor,
 											globalStyle: 'none',
 										};
+										PHOTO_LOCAL_ADVANCED_KEYS.forEach( ( key ) => {
+											photoAttributes[ key ] = props.attributes[ key ];
+										} );
+										const captionBlock = getBlock( props.clientId )?.innerBlocks?.[ 0 ];
 										const captionAttributes = {
-											...globalStyle.content.captionAttributes,
+											...omitLocalAdvancedKeys( globalStyle.content.captionAttributes || {}, 'caption' ),
 											globalStyle: 'none',
 										};
+										if ( captionBlock?.attributes ) {
+											CAPTION_LOCAL_ADVANCED_KEYS.forEach( ( key ) => {
+												captionAttributes[ key ] = captionBlock.attributes[ key ];
+											} );
+										}
 
 										delete photoAttributes.inQueryLoop;
 										delete captionAttributes.inQueryLoop;

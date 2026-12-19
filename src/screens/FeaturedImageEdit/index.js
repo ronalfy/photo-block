@@ -550,14 +550,12 @@ const FeaturedImageScreen = forwardRef( ( props, ref ) => {
 	return (
 		<>
 			{ localInspectorControls }
+			<InspectorAdvancedControls>
+				{ advancedInspectorControls }
+			</InspectorAdvancedControls>
 			{
 				! hasGlobalStyle( attributes.globalStyle ) && (
-					<>
-						<InspectorAdvancedControls>
-							{ advancedInspectorControls }
-						</InspectorAdvancedControls>
-						{ localToolbar }
-					</>
+					localToolbar
 				)
 			}
 			<style>{ styles }{ imageStyles }</style>

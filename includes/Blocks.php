@@ -319,6 +319,7 @@ class Blocks {
 				$global_style_content   = json_decode( $global_style->post_content, true );
 				$caption_attributes     = $global_style_content['captionAttributes'] ?? array();
 				$caption_attributes     = Functions::sanitize_array_recursive( $caption_attributes );
+				$caption_attributes     = Functions::omit_local_advanced_keys( $caption_attributes, 'caption' );
 
 				if ( ! empty( $caption_attributes ) ) {
 					$attributes = array_replace_recursive( $attributes, $caption_attributes );
@@ -587,6 +588,7 @@ class Blocks {
 				$global_style_content   = json_decode( $global_style->post_content, true );
 				$photo_attributes       = $global_style_content['photoAttributes'] ?? array();
 				$photo_attributes       = Functions::sanitize_array_recursive( $photo_attributes );
+				$photo_attributes       = Functions::omit_local_advanced_keys( $photo_attributes, 'photo' );
 
 				// Image identity stays with the block, even for older presets.
 				unset( $photo_attributes['imageData'], $photo_attributes['photoMode'], $photo_attributes['imageSize'], $photo_attributes['imageSizeOverride'] );

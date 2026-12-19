@@ -3,13 +3,9 @@ import {
 	ToggleControl,
 	PanelRow,
 	TextControl,
-	BaseControl,
 } from '@wordpress/components';
-import { InspectorControls } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
-import { useSelect } from '@wordpress/data';
 import CustomAttributesControl from '../../components/CustomAttributes';
-import globalStylesStore from '../../store/global-styles';
 
 const SidebarImageAdvancedInspectorControl = ( props ) => {
 	const {
@@ -27,60 +23,49 @@ const SidebarImageAdvancedInspectorControl = ( props ) => {
 		hideOnDesktop,
 	} = attributes;
 
-	// Get global style data.
-	const {
-		hasGlobalStyle,
-	} = useSelect( ( select ) => {
-		return {
-			hasGlobalStyle: select( globalStylesStore ).hasGlobalStyle,
-		};
-	} );
-
 	const stylesInspectorControls = (
 		<>
-			{ ! hasGlobalStyle( props.globalStyle ) && (
-				<>
-					<PanelRow>
-						<TextControl
-							__next40pxDefaultSize={ true }
-							__nextHasNoMarginBottom={ true }
-							label={ __( 'HTML Anchor', 'photo-block' ) }
-							value={ htmlAnchor }
-							onChange={ ( value ) => {
-								setAttributes( { htmlAnchor: value } );
-							} }
-							help={ __( 'Enter a word or two — without spaces — to make a unique web address just for this photo, called an "anchor." Then, you\'ll be able to link directly to this photo on your page.', 'photo-block' ) }
-						/>
-					</PanelRow>
-					<PanelRow>
-						<TextControl
-							__next40pxDefaultSize={ true }
-							__nextHasNoMarginBottom={ true }
-							label={ __( 'Figure CSS Class(es)', 'photo-block' ) }
-							value={ figureCSSClasses }
-							onChange={ ( value ) => {
-								setAttributes( { figureCSSClasses: value } );
-							} }
-							help={ __( 'Add CSS class(es) directly to the figure tag, which wraps the image.', 'photo-block' ) }
-						/>
-					</PanelRow>
-					<PanelRow>
-						<TextControl
-							__next40pxDefaultSize={ true }
-							__nextHasNoMarginBottom={ true }
-							label={ __( 'Image CSS Class(es)', 'photo-block' ) }
-							value={ imageCSSClasses }
-							onChange={ ( value ) => {
-								setAttributes( { imageCSSClasses: value } );
-							} }
-							help={ __( 'Add CSS class(es) directly to the image tag.', 'photo-block' ) }
-						/>
-					</PanelRow>
-					<PanelRow>
-						<CustomAttributesControl
-							attributes={ attributes }
-							setAttributes={ setAttributes }
-						/>
+			<PanelRow>
+				<TextControl
+					__next40pxDefaultSize={ true }
+					__nextHasNoMarginBottom={ true }
+					label={ __( 'HTML Anchor', 'photo-block' ) }
+					value={ htmlAnchor }
+					onChange={ ( value ) => {
+						setAttributes( { htmlAnchor: value } );
+					} }
+					help={ __( 'Enter a word or two — without spaces — to make a unique web address just for this photo, called an "anchor." Then, you\'ll be able to link directly to this photo on your page.', 'photo-block' ) }
+				/>
+			</PanelRow>
+			<PanelRow>
+				<TextControl
+					__next40pxDefaultSize={ true }
+					__nextHasNoMarginBottom={ true }
+					label={ __( 'Figure CSS Class(es)', 'photo-block' ) }
+					value={ figureCSSClasses }
+					onChange={ ( value ) => {
+						setAttributes( { figureCSSClasses: value } );
+					} }
+					help={ __( 'Add CSS class(es) directly to the figure tag, which wraps the image.', 'photo-block' ) }
+				/>
+			</PanelRow>
+			<PanelRow>
+				<TextControl
+					__next40pxDefaultSize={ true }
+					__nextHasNoMarginBottom={ true }
+					label={ __( 'Image CSS Class(es)', 'photo-block' ) }
+					value={ imageCSSClasses }
+					onChange={ ( value ) => {
+						setAttributes( { imageCSSClasses: value } );
+					} }
+					help={ __( 'Add CSS class(es) directly to the image tag.', 'photo-block' ) }
+				/>
+			</PanelRow>
+			<PanelRow>
+				<CustomAttributesControl
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 			</PanelRow>
 			<PanelRow>
 				<ToggleControl
@@ -137,8 +122,6 @@ const SidebarImageAdvancedInspectorControl = ( props ) => {
 					help={ __( 'Hide this photo on desktop devices.', 'photo-block' ) }
 				/>
 			</PanelRow>
-				</>
-			) }
 		</>
 	);
 	return ( stylesInspectorControls );
