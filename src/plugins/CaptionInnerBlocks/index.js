@@ -10,6 +10,7 @@ import { useSelect, dispatch } from '@wordpress/data';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { __ } from '@wordpress/i18n';
 import { ArrowUpLeft } from 'lucide-react';
+import ImageEditIcon from '../../components/Icons/ImageEdit';
 
 const CAPTION_BLOCK_NAME = 'dlxplugins/photo-caption-block';
 const PHOTO_BLOCK_NAME = 'dlxplugins/photo-block';
@@ -67,15 +68,13 @@ const withCaptionToolbar = createHigherOrderComponent( ( BlockEdit ) => {
 						<BlockControls>
 							<ToolbarGroup>
 								<ToolbarButton
-									icon={ <ArrowUpLeft /> }
+									icon={ <ImageEditIcon /> }
 									label={ __( 'Select Parent Photo Block', 'photo-block' ) }
 									showTooltip={ true }
 									onClick={ () => {
 										dispatch( 'core/block-editor' ).selectBlock( photoBlockClientId );
 									} }
-								>
-									{ __( 'Photo', 'photo-block' ) }
-								</ToolbarButton>
+								/>
 							</ToolbarGroup>
 						</BlockControls>
 					</>

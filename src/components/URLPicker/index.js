@@ -16,7 +16,7 @@ import {
 	Spinner,
 } from '@wordpress/components';
 import { useInstanceId, useDebounce } from '@wordpress/compose';
-import { isURL, filterURLForDisplay } from '@wordpress/url';
+import { filterURLForDisplay } from '@wordpress/url';
 
 import {
 	Search,
@@ -30,6 +30,17 @@ import {
 } from 'lucide-react';
 
 import SendCommand from '../../utils/SendCommand';
+import isURL, { isRelativePath } from '../../utils/isURL';
+
+/**
+ * Whether a value can be applied as a custom link.
+ *
+ * @param {string} value Value to check.
+ * @return {boolean} True when the value is a URL, hash, or relative path.
+ */
+const isValidLink = ( value ) => {
+	return isURL( value ) || isRelativePath( value );
+};
 
 /**
  * URL Selector for Media Library.
@@ -134,7 +145,7 @@ const URLPicker = ( props ) => {
 	 */
 	const onFocus = ( event ) => {
 		event.preventDefault();
-		if ( null === selectedSuggestion && '' !== suggestionValue && ! isURL( suggestionValue ) ) {
+		if ( null === selectedSuggestion && '' !== suggestionValue && ! isValidLink( suggestionValue ) ) {
 			debouncedRequest( suggestionValue );
 		}
 	};
@@ -187,6 +198,18 @@ const URLPicker = ( props ) => {
 				// Submitting while loading should trigger onSubmit.
 				case ENTER: {
 					event.preventDefault();
+					if ( isValidLink( event.target.value ) ) {
+						const newSuggestion = {
+							permalink: event.target.value,
+							label: filterURLForDisplay( event.target.value ),
+							slug: '',
+							value: '',
+						};
+						setCurrentSuggestion( newSuggestion );
+						onItemSelect( event, event.target.value );
+						inputRef.current.focus();
+						return;
+					}
 					debouncedRequest( event.target.value );
 					break;
 				}
@@ -275,8 +298,8 @@ const URLPicker = ( props ) => {
 		// (even if that value was all whitespace).
 		value = value.trim();
 
-		// Return early if value is a URL.
-		if ( isURL( value ) ) {
+		// Return early if value is a URL, hash, or relative path.
+		if ( isValidLink( value ) ) {
 			setSuggestions( [] );
 			setShowSuggestions( false );
 			setLoading( false );
@@ -392,7 +415,7 @@ const URLPicker = ( props ) => {
 								)
 							}
 							{
-								( ! loading && ! isURL( suggestionValue ) ) && (
+								( ! loading && ! isValidLink( suggestionValue ) ) && (
 									<>
 										<Button
 											className="photo-block-pub-url-input__search-button"
@@ -407,7 +430,7 @@ const URLPicker = ( props ) => {
 								)
 							}
 							{
-								( ! loading && isURL( suggestionValue ) ) && (
+								( ! loading && isValidLink( suggestionValue ) ) && (
 									<>
 										<Button
 											className="photo-block-pub-url-input__apply-button"
