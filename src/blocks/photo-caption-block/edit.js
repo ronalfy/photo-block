@@ -62,6 +62,7 @@ import {
 	AlignHorizontalJustifyCenter,
 	ArrowUpLeft,
 } from 'lucide-react';
+import ImageEditIcon from '../../components/Icons/ImageEdit';
 
 const HtmlToReactParser = require( 'html-to-react' ).Parser;
 
@@ -1334,7 +1335,7 @@ const PhotoCaptionBlock = ( props ) => {
 					<>
 						<ToolbarGroup>
 							<ToolbarButton
-								icon={ <ArrowUpLeft /> }
+								icon={ <ImageEditIcon /> }
 								label={ __( 'Select Parent Photo Block', 'photo-block' ) }
 								onClick={ () => {
 									const photoBlock = select( 'core/block-editor' ).getBlockParentsByBlockName( clientId, 'dlxplugins/photo-block' );
@@ -1343,9 +1344,7 @@ const PhotoCaptionBlock = ( props ) => {
 									}
 								} }
 								showTooltip={ true }
-							>
-								{ __( 'Photo', 'photo-block' ) }
-							</ToolbarButton>
+							/>
 						</ToolbarGroup>
 					</>
 				)

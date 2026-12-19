@@ -227,6 +227,7 @@ Please report security bugs found in the source code of the undefined plugin thr
 * Bug fix: Global styles apply more reliably in the editor and on the frontend, including overlay gradients, custom fonts, and caption CSS.
 * Bug fix: Replacing or swapping an image no longer conflicts with an applied global style.
 * Bug fix: Duplicate background colors and gradients in global style previews.
+* New feature: Custom Link accepts hash fragments and site-relative URLs, matching full URL support.
 
 = 1.8.0 =
 * Released 2026-10-27
