@@ -5,7 +5,8 @@
 	"scripts": {
 		"start": "wp-scripts start --blocks-manifest --env mode=development",
 		"dev": "wp-scripts start --blocks-manifest --env mode=development",
-		"build": "wp-scripts build --blocks-manifest --env mode=production"
+		"build": "wp-scripts build --blocks-manifest --env mode=production",
+		"test:unit": "wp-scripts test-unit-js"
 	},
 	"repository": {
 		"type": "git",
