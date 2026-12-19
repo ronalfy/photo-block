@@ -38,5 +38,8 @@ export const omitLocalAdvancedKeys = ( attributes = {}, type = 'photo' ) => {
 	keys.forEach( ( key ) => {
 		delete next[ key ];
 	} );
+	if ( 'photo' === type ) {
+		delete next.cssGramFilter;
+	}
 	return next;
 };

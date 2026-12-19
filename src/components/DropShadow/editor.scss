@@ -1,9 +1,77 @@
+.dlx-photo-block__drop-shadow-control {
+	margin-top: 12px;
+}
+
+.dlx-photo-block__drop-shadow-control__title {
+	margin: 0 0 10px;
+}
+
+.dlx-photo-block__drop-shadow-presets {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	padding: 4px 2px 8px;
+}
+
+.dlx-photo-block__drop-shadow-preset {
+	appearance: none;
+	background: #fff;
+	color: #2f2f2f;
+	border: 1px solid #e0e0e0;
+	border-radius: 2px;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	height: 26px;
+	width: 26px;
+	box-sizing: border-box;
+	transform: scale(1);
+}
+
+@media not (prefers-reduced-motion) {
+	.dlx-photo-block__drop-shadow-preset {
+		transition: transform 0.1s ease;
+	}
+}
+
+.dlx-photo-block__drop-shadow-preset:hover {
+	transform: scale(1.2);
+}
+
+.dlx-photo-block__drop-shadow-preset:focus {
+	border: 2px solid #757575;
+	outline: none;
+}
+
+.dlx-photo-block__drop-shadow-preset.is-active {
+	border-color: #1e1e1e;
+}
+
+.dlx-photo-block__drop-shadow-edit-toggle.components-button {
+	min-width: 26px;
+	height: 26px;
+	padding: 0;
+}
+
+.dlx-photo-block__drop-shadow-popover-content {
+	width: 240px;
+	padding: 16px;
+
+	h3 {
+		margin: 0 0 12px;
+	}
+}
+
 .dlx-photo-block__drop-shadow-control__settings__offset {
 	h3 {
 		margin-top: 0;
 		margin-bottom: 10px;
 	}
 }
+
 .dlx-photo-block__drop-shadow-control__settings__offset__wrapper {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
@@ -13,4 +81,11 @@
 		position: relative;
 		margin-bottom: 0;
 	}
+}
+
+.dlx-photo-block__drop-shadow-control__settings__color,
+.dlx-photo-block__drop-shadow-control__settings__blur,
+.dlx-photo-block__drop-shadow-control__settings__spread,
+.dlx-photo-block__drop-shadow-control__settings__inset {
+	margin-bottom: 12px;
 }

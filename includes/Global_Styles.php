@@ -199,6 +199,7 @@ class Global_Styles {
 					'dataMediaLinkUrl',
 					'dataMediaLinkClass',
 					'dataMediaLinkNewTab',
+					'cssGramFilter',
 				),
 				Functions::get_photo_local_advanced_keys()
 			);
@@ -382,6 +383,7 @@ class Global_Styles {
 					'dataMediaLinkUrl',
 					'dataMediaLinkClass',
 					'dataMediaLinkNewTab',
+					'cssGramFilter',
 				),
 				Functions::get_photo_local_advanced_keys()
 			);

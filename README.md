@@ -41,8 +41,7 @@ The block has several screens, which can be found at:
 ## Third-party libraries used
 
 1. <a href="https://pqina.nl/filepond/">Filepond<a> - React Image uploader.
-2. <a href="https://una.github.io/CSSgram/">CSSgram</a> - CSS Image Effects.
-3. <a href="https://lucide.dev/icons">Lucide</a> - React Icon Library.
-4. <a href="https://www.npmjs.com/package/react-image-crop">React Image Crop</a> - React Image Cropper.
-5. <a href="https://react-hook-form.com/">React Hook Form</a> - React Forms.
-6. <a href="https://fancyapps.com/">Fancybox</a> - Lightbox Library.
+2. <a href="https://lucide.dev/icons">Lucide</a> - React Icon Library.
+3. <a href="https://www.npmjs.com/package/react-image-crop">React Image Crop</a> - React Image Cropper.
+4. <a href="https://react-hook-form.com/">React Hook Form</a> - React Forms.
+5. <a href="https://fancyapps.com/">Fancybox</a> - Lightbox Library.

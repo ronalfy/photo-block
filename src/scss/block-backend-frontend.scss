@@ -1,5 +1,3 @@
-@import 'cssgram/cssgram.scss';
-
 @keyframes photo-block-spin {
 	100% {
 		transform: rotate(360deg);
@@ -350,7 +348,7 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 .dlx-photo-block__image-wrapper img {
 	opacity: var(--photo-block-image-opacity, 1);
 	object-fit: var(--photo-block-image-object-fit, unset);
-	filter: var(--photo-block-image-filter, unset);
+	filter: blur(var(--photo-block-blur, 0));
 	object-position: var(--photo-block-image-object-position, center);
 	padding: var(--photo-block-image-padding, 0);
 	border-radius: var(--photo-block-photo-border-radius, 0);
@@ -772,10 +770,6 @@ figcaption.dlx-photo-block__caption.has-smart-styles .dlx-photo-block__caption-i
 	max-width: 800px;
 	border: 1px solid #333;
 	padding: 35px;
-}
-
-.dlx-photo-block__image:not(.has-css-gram) {
-	filter: blur(var(--photo-block-blur, 0));
 }
 
 /* Hide on Desktop */

@@ -93,7 +93,6 @@ const PhotoBlockPreview = ( { globalStyle, photoAttributes, captionAttributes, u
 	let styles = getStyles( photoAttributes, 'desktop', 'photo-block-preview' );
 	styles += getCaptionStyles( captionAttributes, 'desktop', 'photo-block-preview' );
 	const {
-		cssGramFilter,
 		photoDropShadow,
 	} = photoAttributes;
 
@@ -123,12 +122,7 @@ const PhotoBlockPreview = ( { globalStyle, photoAttributes, captionAttributes, u
 	const photoImg = (
 		<img
 			src={ getImageUrl() }
-			className={ classnames(
-				`photo-block-${ cssGramFilter } dlx-photo-block__image`,
-				{
-					'has-css-gram': cssGramFilter !== 'none',
-				}
-			) }
+			className="dlx-photo-block__image"
 			alt=""
 			width={ imageData.width }
 			height={ imageData.height }

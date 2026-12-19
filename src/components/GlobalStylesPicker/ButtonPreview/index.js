@@ -16,7 +16,7 @@ import PhotoBlockPreview from './photo-block-preview';
 import ErrorBoundary from '../../ErrorBoundary';
 import applyGlobalStyle from '../applyGlobalStyle';
 /**
- * CSSGramButtonGroup component.
+ * GlobalStylesButtonPreview component.
  *
  * @param {Object} props - Component props.
  * @return {Function} Component.

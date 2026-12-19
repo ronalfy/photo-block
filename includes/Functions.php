@@ -299,6 +299,9 @@ class Functions {
 		foreach ( $keys as $key ) {
 			unset( $attributes[ $key ] );
 		}
+		if ( 'photo' === $type ) {
+			unset( $attributes['cssGramFilter'] );
+		}
 		return $attributes;
 	}
 

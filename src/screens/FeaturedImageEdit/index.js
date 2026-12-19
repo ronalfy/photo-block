@@ -27,7 +27,6 @@ import {
 	Link,
 	CaptionsOff,
 } from 'lucide-react';
-import classnames from 'classnames';
 import hexToRgba from 'hex-to-rgba';
 import { useDispatch, useSelect } from '@wordpress/data';
 import {
@@ -94,7 +93,6 @@ const FeaturedImageScreen = forwardRef( ( props, ref ) => {
 		photoDropShadow,
 		photoPosition,
 		photoBackgroundColor,
-		cssGramFilter,
 		lightboxEnabled,
 		lightboxShowCaption,
 		lightboxGallerySlug,
@@ -598,9 +596,6 @@ const FeaturedImageScreen = forwardRef( ( props, ref ) => {
 								( ! imageLoading && hasImage && typeof dataImages[ postId ] !== 'undefined' ) && (
 									<img
 										src={ dataImages[ postId ].url }
-										className={ classnames( `photo-block-${ cssGramFilter }`, {
-											'has-css-gram': cssGramFilter !== 'none',
-										} ) }
 										width={ dataImages[ postId ].width }
 										height={ dataImages[ postId ].height }
 										alt=""

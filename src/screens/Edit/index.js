@@ -83,7 +83,7 @@ const EditScreen = forwardRef( ( props, ref ) => {
 			coreSelect( 'core/block-editor' ).getBlock( clientId ).innerBlocks
 	).length;
 
-	const { uniqueId, imageSize, cssGramFilter, globalStyle, photoPosition } =
+	const { uniqueId, imageSize, globalStyle, photoPosition } =
 		attributes;
 
 	const { globalStyleCSSClassName } = useSelect( ( newSelect ) => {
@@ -907,12 +907,7 @@ const EditScreen = forwardRef( ( props, ref ) => {
 		return (
 			<img
 				src={ url }
-				className={ classnames(
-					`photo-block-${ cssGramFilter } dlx-photo-block__image`,
-					{
-						'has-css-gram': cssGramFilter !== 'none',
-					}
-				) }
+				className="dlx-photo-block__image"
 				alt=""
 				onLoad={ () => {
 					setImageLoading( false );
