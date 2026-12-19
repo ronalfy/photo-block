@@ -7,11 +7,13 @@ import {
 	Modal,
 	Button,
 	CheckboxControl,
+	SelectControl,
 } from '@wordpress/components';
 import { CircleMinus, Palette } from 'lucide-react';
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import globalStylesStore from '../../store/global-styles';
 import GlobalStylesButtonPreview from './ButtonPreview';
+import applyGlobalStyle from './applyGlobalStyle';
 import { omitPhotoIdentity, pickPhotoIdentity } from '../../utils/photoIdentity';
 import { omitLocalAdvancedKeys, PHOTO_LOCAL_ADVANCED_KEYS, CAPTION_LOCAL_ADVANCED_KEYS } from '../../utils/globalStyleLocalKeys';
 
@@ -55,7 +57,30 @@ const GlobalStylesPicker = ( props ) => {
 			return (
 				<div className="photo-block-global-styles-selected">
 					<div className="photo-block-global-styles-selected-title">
-						{ globalStyle.title }
+						<SelectControl
+							label={ __( 'Global Style', 'photo-block' ) }
+							hideLabelFromVision={ true }
+							value={ props.attributes.globalStyle }
+							options={ Object.values( globalStyles ).map( ( style ) => ( {
+								label: style.title,
+								value: style.slug,
+							} ) ) }
+							onChange={ ( slug ) => {
+								if ( slug === props.attributes.globalStyle ) {
+									return;
+								}
+								const nextStyle = getGlobalStyleBySlug( slug );
+								if ( Object.keys( nextStyle ).length === 0 ) {
+									return;
+								}
+								applyGlobalStyle( {
+									globalStyle: nextStyle,
+									attributes: props.attributes,
+									clientId: props.clientId,
+									setAttributes: props.setAttributes,
+								} );
+							} }
+						/>
 					</div>
 					<div className="photo-block-global-styles-selected-actions">
 						<Button

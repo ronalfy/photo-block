@@ -6,9 +6,17 @@
 	grid-template-columns: 1fr 36px;
 	align-items: center;
 	box-sizing: border-box;
+	padding: 8px;
+	gap: 8px;
 }
 .photo-block-global-styles-selected-title {
-	padding: 16px 8px;
+	min-width: 0;
+
+	.components-base-control,
+	.components-select-control,
+	.components-input-control {
+		margin-bottom: 0;
+	}
 }
 .photo-block-global-styles-picker-button-group {
 	display: grid;
