@@ -3,7 +3,7 @@ Contributors: ronalfy
 Tags: image block, image lightbox, captions, images, responsive image
 Requires at least: 7.2
 Tested up to: 7.2
-Stable tag: 1.9.0
+Stable tag: 1.9.5
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -40,7 +40,7 @@ Fine-tune image width, height, and object-fit for a consistent layout. Set an as
 * **Built-In Lightbox**
  Enable a responsive lightbox with just a few clicks by opening link settings. Viewers can expand and browse larger versions of your images without leaving the page.
 * **Drop Shadow Support**
- Add depth with customizable drop shadows. A subtle toggle turns flat images into elegant, layered visuals.
+ Add depth with drop shadow presets, or fine-tune a custom shadow. A subtle toggle turns flat images into elegant, layered visuals.
 * **Global Style Presets**
  Save your favorite image settings as Global Styles. Apply them anywhere with a single click and update them site-wide later for consistent branding and appearance.
 * **Query Loop Integration**
@@ -79,7 +79,7 @@ Photo Block adapts to virtually any WordPress design scenario, offering both cre
 * **Sizing Options**: Adjustable width, max width, height, max height, and object-fit per device.
 * **Caption System**: Multi-line, block-based, and overlay caption styles.
 * **Lightbox**: Optional responsive lightbox with custom caption support.
-* **Shadows**: Toggle drop shadows for visual depth and 3D-looking images.
+* **Shadows**: Drop shadow presets and a custom editor for visual depth and 3D-looking images.
 * **Global Styles**: Save and reuse configurations site-wide.
 * **Query Loop Ready**: Works as a featured image block source.
 * **Accessibility**: Encourages alt text and uses semantic markup.
@@ -203,8 +203,8 @@ Please report security bugs found in the source code of the undefined plugin thr
 4. Upload using the drop-in uploader, Media Library, or by URL.
 5. Set the link source, linking to a URL, pop the image in a lightbox, or a custom URL.
 6. Global Styles allow you to save your design settings and easily apply them to other photo blocks.
-7. Adjust the image's opacity, add blur, and add a dropshadow.
-8. Style the image with opacity, blur, and drop shadow from the block inspector.
+7. Adjust the image's opacity, add blur, and add a drop shadow.
+8. Style the image with opacity, blur, and drop shadow presets from the block inspector.
 9. Set dimensions, including padding, margin, border, and border radius. Adjust width/height, and set and edit global styles.
 10. Set the caption's position, having the caption on the top, bottom, or as an overlay.
 11. Set the caption's typography, background color, and text color.
@@ -213,8 +213,17 @@ Please report security bugs found in the source code of the undefined plugin thr
 
 == Changelog ==
 
-= 1.10.0 =
+= 1.9.5 =
+* Released 2026-12-19
 * Removed CSS Gram image filters.
+* New feature: Drop shadow presets, with a custom editor for fine-tuning.
+* New feature: Quick global style switcher in the sidebar.
+* New feature: Clear Block Styles resets photo and caption styling.
+* New feature: Custom Link accepts hash fragments and site-relative URLs, matching full URL support.
+* Bug fix: Caption alignment toolbar buttons are disabled while a global style is applied.
+* Bug fix: Advanced caption and photo options stay editable when a global style is applied, and are no longer saved or overridden by global styles.
+* Bug fix: Global style hover previews keep the style’s image shape, caption proportions, and drop shadow padding.
+* Bug fix: Select Parent Caption Block toolbar uses a caption icon.
 
 = 1.9.0 =
 * Released 2026-12-18
@@ -223,10 +232,6 @@ Please report security bugs found in the source code of the undefined plugin thr
 * Bug fix: Global styles apply more reliably in the editor and on the frontend, including overlay gradients, custom fonts, and caption CSS.
 * Bug fix: Replacing or swapping an image no longer conflicts with an applied global style.
 * Bug fix: Duplicate background colors and gradients in global style previews.
-* New feature: Custom Link accepts hash fragments and site-relative URLs, matching full URL support.
-* Bug fix: Caption alignment toolbar buttons are disabled while a global style is applied.
-* Bug fix: Advanced caption and photo options stay editable when a global style is applied, and are no longer saved or overridden by global styles.
-* Bug fix: Global style hover previews keep the style’s image shape and caption proportions.
 
 = 1.8.0 =
 * Released 2026-10-27
@@ -365,5 +370,5 @@ Please report security bugs found in the source code of the undefined plugin thr
 
 == Upgrade Notice ==
 
-= 1.9.0 =
-Requires WordPress 7.2. Adds a sidebar image caption field and improves global styles.
+= 1.9.5 =
+Removes CSS Gram filters, adds drop shadow presets, and lets you switch global styles from the sidebar.
