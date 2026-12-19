@@ -117,7 +117,7 @@ const EditScreen = forwardRef( ( props, ref ) => {
 		setHasCaption,
 	} = useDispatch( blockStore( blockUniqueId ) );
 
-	const { createSuccessNotice, createInfoNotice } = useDispatch( 'core/notices' );
+	const { createSuccessNotice, createInfoNotice, createErrorNotice } = useDispatch( 'core/notices' );
 
 	// Get current block data.
 	const {
@@ -347,9 +347,20 @@ const EditScreen = forwardRef( ( props, ref ) => {
 				'POST'
 			)
 				.then( ( response ) => {
-					createSuccessNotice( __( 'Caption text saved.', 'photo-block' ), {
-						type: 'snackbar',
-					} );
+					if ( response.data.success ) {
+						createSuccessNotice( __( 'Caption text saved.', 'photo-block' ), {
+							type: 'snackbar',
+						} );
+						return;
+					}
+
+					createErrorNotice(
+						response.data?.data?.message ||
+							__( 'Caption text could not be saved.', 'photo-block' ),
+						{
+							type: 'snackbar',
+						}
+					);
 				} )
 				.catch( ( error ) => {
 					// todo: error checking/display.
