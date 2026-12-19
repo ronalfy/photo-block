@@ -359,8 +359,15 @@ const EditScreen = forwardRef( ( props, ref ) => {
 					setIsSavingCaption( false );
 				} );
 		}, 1000 ),
-		[]
+		[ photoMode, imageData.id, imageData.edit_nonce ]
 	);
+
+	// Flush a pending caption save when the attachment changes or this screen unmounts.
+	useEffect( () => {
+		return () => {
+			handleCaptionChange.flush();
+		};
+	}, [ handleCaptionChange ] );
 
 	/**
 	 * Enable captions for this block and copy the sidebar caption text.
