@@ -516,7 +516,7 @@ class Blocks {
 		);
 		wp_add_inline_style(
 			'dlx-photo-block-caption-' . $unique_id,
-			esc_html( $css_output )
+			wp_strip_all_tags( $css_output )
 		);
 		add_action(
 			'wp_footer',
@@ -1157,7 +1157,7 @@ class Blocks {
 		);
 		wp_add_inline_style(
 			'dlx-photo-block-' . $unique_id,
-			esc_html( $css_output )
+			wp_strip_all_tags( $css_output )
 		);
 		add_action(
 			'wp_footer',
