@@ -160,6 +160,27 @@
 	}
 }
 
+.photo-block__caption-text.components-base-control {
+	margin-top: 16px;
+
+	&.can-copy-caption {
+		margin-bottom: 0;
+	}
+}
+
+.photo-block__caption-text.components-base-control.is-saving {
+	margin-bottom: 0;
+
+	p {
+		margin-bottom: 0;
+	}
+}
+
+.photo-block__add-caption-to-block {
+	margin-top: 12px;
+	margin-bottom: 16px;
+}
+
 .photo-block__text-saving {
 	display: flex;
 	align-items: center;

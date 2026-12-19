@@ -154,6 +154,19 @@ class Rest {
 				'callback'            => array( static::class, 'rest_save_title_text' ),
 			)
 		);
+
+		// Register a route for saving caption text for image.
+		register_rest_route(
+			'dlxplugins/photo-block/v1',
+			'/image/save-caption',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => function () {
+					return current_user_can( 'upload_files' );
+				},
+				'callback'            => array( static::class, 'rest_save_caption_text' ),
+			)
+		);
 	}
 
 	/**
@@ -280,6 +293,54 @@ class Rest {
 		wp_send_json_success(
 			array(
 				'message' => __( 'Title text saved successfully.', 'photo-block' ),
+			)
+		);
+	}
+
+	/**
+	 * Saves caption text for an image.
+	 *
+	 * @param WP_REST_Request $request The REST request object.
+	 **/
+	public static function rest_save_caption_text( $request ) {
+		$image_id     = absint( $request->get_param( 'imageId' ) );
+		$caption_text = wp_kses_post( (string) $request->get_param( 'captionText' ) );
+		$edit_nonce   = sanitize_text_field( $request->get_param( 'editNonce' ) );
+
+		// Verify nonce and ensure image is editable.
+		if ( ! wp_verify_nonce( $edit_nonce, 'pb_edit_image_' . $image_id ) ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'Invalid nonce.', 'photo-block' ),
+				)
+			);
+		}
+		if ( ! current_user_can( 'edit_post', $image_id ) ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'You do not have permission to edit this image.', 'photo-block' ),
+				)
+			);
+		}
+		// Bail early if no image id or if zero.
+		if ( ! $image_id ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'No image ID provided.', 'photo-block' ),
+				)
+			);
+		}
+
+		// Update the attachment's caption.
+		$attachment = array(
+			'ID'           => $image_id,
+			'post_excerpt' => $caption_text,
+		);
+		wp_update_post( $attachment );
+
+		wp_send_json_success(
+			array(
+				'message' => __( 'Caption text saved successfully.', 'photo-block' ),
 			)
 		);
 	}

@@ -43,6 +43,7 @@ import {
 	AlignRight,
 	Undo2,
 	ClipboardCheck,
+	Subtitles,
 } from 'lucide-react';
 import { positionLeft, positionRight, positionCenter } from '@wordpress/icons';
 import { applyFilters } from '@wordpress/hooks';
@@ -105,6 +106,7 @@ const EditScreen = forwardRef( ( props, ref ) => {
 	const [ mediaLinkRef, setMediaLinkRef ] = useState( null );
 	const [ isSavingAlt, setIsSavingAlt ] = useState( false );
 	const [ isSavingTitle, setIsSavingTitle ] = useState( false );
+	const [ isSavingCaption, setIsSavingCaption ] = useState( false );
 
 	const {
 		setScreen,
@@ -112,6 +114,7 @@ const EditScreen = forwardRef( ( props, ref ) => {
 		setJustCropped,
 		setHideCaption,
 		setPhotoMode,
+		setHasCaption,
 	} = useDispatch( blockStore( blockUniqueId ) );
 
 	const { createSuccessNotice, createInfoNotice } = useDispatch( 'core/notices' );
@@ -309,6 +312,69 @@ const EditScreen = forwardRef( ( props, ref ) => {
 		[]
 	);
 
+	/**
+	 * Handle changes to the caption text.
+	 *
+	 * @param {string} captionText The caption text.
+	 */
+	const handleCaptionChange = useCallback(
+		debounce( async( captionText ) => {
+			// Ignore manual mode, which is direct URL input. Nothing to save to.
+			if ( 'manual' === photoMode || 'url' === photoMode ) {
+				return;
+			}
+
+			// Skip if there is no attachment to save to.
+			if ( ! imageData.id ) {
+				return;
+			}
+
+			// Set snackbar notice.
+			createInfoNotice( __( 'Saving caption text…', 'photo-block' ), {
+				type: 'snackbar',
+			} );
+
+			// Commence saving.
+			setIsSavingCaption( true );
+			await SendCommand(
+				photoBlock.restNonce,
+				{
+					imageId: imageData.id,
+					captionText,
+					editNonce: imageData.edit_nonce,
+				},
+				`${ photoBlock.restUrl + '/image/save-caption' }`,
+				'POST'
+			)
+				.then( ( response ) => {
+					createSuccessNotice( __( 'Caption text saved.', 'photo-block' ), {
+						type: 'snackbar',
+					} );
+				} )
+				.catch( ( error ) => {
+					// todo: error checking/display.
+					console.error( error );
+				} )
+				.then( () => {
+					setIsSavingCaption( false );
+				} );
+		}, 1000 ),
+		[]
+	);
+
+	/**
+	 * Enable captions for this block and copy the sidebar caption text.
+	 */
+	const addCaptionToBlock = () => {
+		const newBlock = createBlock( 'dlxplugins/photo-caption-block', {
+			captionManual: attributes.imageData.caption,
+			uniqueId: blockUniqueId,
+		} );
+		insertBlock( newBlock, undefined, clientId );
+		setAttributes( { hasCaption: true } );
+		setHasCaption( true );
+	};
+
 	// Image Sizes.
 	const imageSizeOptions = [];
 	for ( const key in photoBlock.imageSizes ) {
@@ -381,6 +447,50 @@ const EditScreen = forwardRef( ( props, ref ) => {
 										<Spinner /> { __( 'Saving alt text…', 'photo-block' ) }
 									</div>
 								</>
+							) }
+							<TextareaControl
+								__nextHasNoMarginBottom={ true }
+								label={ __( 'Image Caption', 'photo-block' ) }
+								value={ attributes.imageData.caption || '' }
+								onChange={ ( caption ) => {
+									setAttributes( { imageData: { ...imageData, caption } } );
+									setImageData( { ...imageData, caption } );
+									handleCaptionChange( caption );
+								} }
+								className={ classnames( 'photo-block__caption-text', {
+									'is-saving': isSavingCaption,
+									'can-copy-caption': 0 === innerBlockCount &&
+								! hideCaption &&
+								'' !== ( attributes.imageData.caption || '' ).trim(),
+								} ) }
+								placeholder={ __(
+									'Please enter a caption for this photo.',
+									'photo-block'
+								) }
+								help={ __(
+									'The caption is saved to this image. Use Add Caption to Block to display it on this photo.',
+									'photo-block'
+								) }
+							/>
+							{ isSavingCaption && (
+								<>
+									<div className="photo-block__text-saving">
+										<Spinner />{ ' ' }
+										{ __( 'Saving caption text…', 'photo-block' ) }
+									</div>
+								</>
+							) }
+							{ 0 === innerBlockCount &&
+								! hideCaption &&
+								'' !== ( attributes.imageData.caption || '' ).trim() && (
+								<Button
+									variant="secondary"
+									className="photo-block__add-caption-to-block"
+									icon={ <Subtitles /> }
+									onClick={ addCaptionToBlock }
+								>
+									{ __( 'Add Caption to Block', 'photo-block' ) }
+								</Button>
 							) }
 						</>
 					) }
