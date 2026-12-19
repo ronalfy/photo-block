@@ -14,6 +14,7 @@ import { store as blockEditorStore } from '@wordpress/block-editor';
 import globalStylesStore from '../../store/global-styles';
 import GlobalStylesButtonPreview from './ButtonPreview';
 import applyGlobalStyle from './applyGlobalStyle';
+import ClearBlockStyles from '../ClearBlockStyles';
 import { omitPhotoIdentity, pickPhotoIdentity } from '../../utils/photoIdentity';
 import { omitLocalAdvancedKeys, PHOTO_LOCAL_ADVANCED_KEYS, CAPTION_LOCAL_ADVANCED_KEYS } from '../../utils/globalStyleLocalKeys';
 
@@ -39,9 +40,19 @@ const GlobalStylesPicker = ( props ) => {
 		};
 	} );
 
-	// Exit if no global styles.
+	const clearBlockStyles = (
+		<ClearBlockStyles attributes={ props.attributes } clientId={ props.clientId } />
+	);
+
+	// Keep the reset control available even when no saved styles exist.
 	if ( Object.keys( globalStyles ).length === 0 ) {
-		return null;
+		return (
+			<ClearBlockStyles
+				attributes={ props.attributes }
+				clientId={ props.clientId }
+				standalone={ true }
+			/>
+		);
 	}
 
 	const getGlobalStyles = () => {
@@ -197,6 +208,7 @@ const GlobalStylesPicker = ( props ) => {
 				className="photo-block__inspector-panel"
 			>
 				{ getGlobalStyles() }
+				{ clearBlockStyles }
 			</PanelBody>
 		</>
 	);
