@@ -6,6 +6,7 @@ import getCaptionStyles from '../../../blocks/photo-caption-block/block-styles';
 import { blockStore } from '../../../store';
 import CaptionBlockPreview from './caption-block-preview';
 import globalStylesStore from '../../../store/global-styles';
+import { getPreviewShadowPadding } from './previewShadowPadding';
 
 const PREVIEW_MAX_WIDTH = 180;
 const PREVIEW_MAX_HEIGHT = 220;
@@ -118,6 +119,7 @@ const PhotoBlockPreview = ( { globalStyle, photoAttributes, captionAttributes, u
 		'dlx-has-drop-shadow': photoDropShadow.enabled,
 		'has-explicit-width': hasExplicitDesktopWidth( photoAttributes ),
 	} );
+	const shadowPadding = getPreviewShadowPadding( photoDropShadow, previewScale );
 
 	const photoImg = (
 		<img
@@ -134,14 +136,15 @@ const PhotoBlockPreview = ( { globalStyle, photoAttributes, captionAttributes, u
 			<style>{ styles }</style>
 			<div
 				className="photo-block-preview-scale"
-				style={
-					previewSize.width
+				style={ {
+					...( previewSize.width
 						? {
 							width: previewSize.width,
 							height: previewSize.height,
 						}
-						: undefined
-				}
+						: {} ),
+					...shadowPadding,
+				} }
 			>
 				<div
 					ref={ previewRef }

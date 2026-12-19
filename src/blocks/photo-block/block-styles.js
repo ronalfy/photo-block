@@ -137,7 +137,8 @@ const getDeviceStyles = ( attributes, deviceType, uniqueId ) => {
 	styles += `${ prefix } .dlx-photo-block__figure { ${ cssDecl( '--photo-block-figure-margin', buildDimensionsCSS( photoMarginSize, deviceType ) ) } }`;
 	if ( photoDropShadow?.enabled ) {
 		styles += `
-			.dlx-has-drop-shadow ${ prefix } img {
+			.dlx-has-drop-shadow ${ prefix } img,
+			${ prefix }.dlx-has-drop-shadow img {
 				--photo-block-image-drop-shadow-horizontal: ${ photoDropShadow.horizontal }px;
 				--photo-block-image-drop-shadow-vertical: ${ photoDropShadow.vertical }px;
 				--photo-block-image-drop-shadow-blur: ${ photoDropShadow.blur }px;
