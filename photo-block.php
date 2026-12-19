@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'DLX_PHOTO_BLOCK_VERSION', '1.8.0' );
-define( 'DLX_PHOTO_BLOCK_CACHE_VERSION', '1.2.0' ); // For cache busting global styles.
+define( 'DLX_PHOTO_BLOCK_CACHE_VERSION', '1.3.0' ); // Runtime global styles no longer use a generated CSS file.
 define( 'DLX_PHOTO_BLOCK_FILE', __FILE__ );
 
 // Support for site-level autoloading.

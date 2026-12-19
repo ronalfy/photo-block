@@ -62,28 +62,25 @@ import AlignmentToolbar from '../../components/AlignmentToolbar';
 const EditScreen = forwardRef( ( props, ref ) => {
 	const { setAttributes, innerBlockProps, clientId, blockUniqueId } = props;
 
-	const attributes = props.attributes || {};
+	const blockAttributes = props.attributes || {};
+	const globalStyleData = useSelect(
+		( newSelect ) => newSelect( globalStylesStore ).getGlobalStyleBySlug( blockAttributes.globalStyle ),
+		[ blockAttributes.globalStyle ]
+	);
+	const attributes = useMemo( () => {
+		return applyFilters(
+			'dlx_photo_block_attributes',
+			blockAttributes,
+			blockAttributes.globalStyle,
+			clientId,
+			'photo'
+		);
+	}, [ blockAttributes, clientId, globalStyleData ] );
 
 	const innerBlockCount = useSelect(
 		( coreSelect ) =>
 			coreSelect( 'core/block-editor' ).getBlock( clientId ).innerBlocks
 	).length;
-
-	// Apply filters to attributes.
-	useEffect( () => {
-		const newAttributes = applyFilters(
-			'dlx_photo_block_attributes',
-			props.attributes,
-			props.attributes.globalStyle,
-			clientId,
-			'photo'
-		);
-
-		setAttributes( {
-			...props.attributes,
-			...newAttributes,
-		} );
-	}, [] );
 
 	const { uniqueId, imageSize, cssGramFilter, globalStyle, photoPosition } =
 		attributes;
@@ -775,11 +772,8 @@ const EditScreen = forwardRef( ( props, ref ) => {
 	);
 
 	const styles = useMemo( () => {
-		if ( ! hasGlobalStyle( globalStyle ) ) {
-			return getStyles( attributes, deviceType, uniqueId );
-		}
-		return '';
-	}, [ attributes, deviceType, uniqueId, hasGlobalStyle, globalStyle ] );
+		return getStyles( attributes, deviceType, uniqueId );
+	}, [ attributes, deviceType, uniqueId ] );
 
 	const photoImg = useMemo( () => {
 		return (

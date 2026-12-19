@@ -56,7 +56,6 @@ const CaptionBlockPreview = ( { photoAttributes, captionAttributes, uniqueId } )
 			'overlay-slide-up': overlayDisplayAnimation === 'slide-up',
 			'overlay-slide-left': overlayDisplayAnimation === 'slide-left',
 			'overlay-slide-right': overlayDisplayAnimation === 'slide-right',
-			'dlx-photo-block__caption-overlay': 'overlay' === captionPosition,
 		}
 	);
 
@@ -71,7 +70,7 @@ const CaptionBlockPreview = ( { photoAttributes, captionAttributes, uniqueId } )
 			>
 				{ 'overlay' === captionPosition && (
 					<>
-						<div className={ 'dlx-photo-block__caption-overlay ' + uniqueId }>
+						<div className={ classnames( 'dlx-photo-block__caption-overlay', uniqueId, `overlay-type-${ overlayBackgroundType }` ) }>
 							{ getCaption() }
 						</div>
 					</>

@@ -86,6 +86,11 @@ class CSS_Helper {
 	 * @param string $screen_size The screen size to add the CSS to.
 	 */
 	public function add_css( $css, $screen_size = '' ) {
+		$css = trim( (string) $css );
+		if ( '' === $css || preg_match( '/:\s*;$/', $css ) ) {
+			return;
+		}
+
 		switch ( $screen_size ) {
 			case 'tablet':
 				$this->tablet_css[] = $css;
@@ -112,16 +117,19 @@ class CSS_Helper {
 			$css_prefix = 'body .';
 		}
 
-		// Output general CSS.
-		if ( ! empty( $this->general_css ) ) {
-			$css .= $css_prefix . $this->unique_id . ' ' . $this->selector . '{';
-			$css .= implode( '', $this->general_css );
+		$selector = $css_prefix . $this->unique_id . ' ' . $this->selector;
+
+		// Desktop is the unscoped base layer so values cascade to tablet and mobile.
+		$base_css = array_merge( $this->general_css, $this->desktop_css );
+		if ( ! empty( $base_css ) ) {
+			$css .= $selector . '{';
+			$css .= implode( '', $base_css );
 			$css .= '}';
 		}
 
 		if ( ! empty( $this->tablet_css ) ) {
 			$css .= '@media (max-width: 1024px) {';
-			$css .= $css_prefix . $this->unique_id . ' ' . $this->selector . '{';
+			$css .= $selector . '{';
 			$css .= implode( '', $this->tablet_css );
 			$css .= '}';
 			$css .= '}';
@@ -129,16 +137,8 @@ class CSS_Helper {
 
 		if ( ! empty( $this->mobile_css ) ) {
 			$css .= '@media (max-width: 767px) {';
-			$css .= $css_prefix . $this->unique_id . ' ' . $this->selector . '{';
+			$css .= $selector . '{';
 			$css .= implode( '', $this->mobile_css );
-			$css .= '}';
-			$css .= '}';
-		}
-
-		if ( ! empty( $this->desktop_css ) ) {
-			$css .= '@media (min-width: 1025px) {';
-			$css .= $css_prefix . $this->unique_id . ' ' . $this->selector . '{';
-			$css .= implode( '', $this->desktop_css );
 			$css .= '}';
 			$css .= '}';
 		}

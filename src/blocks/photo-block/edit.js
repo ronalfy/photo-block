@@ -1,12 +1,12 @@
 import './editor.scss';
 
 import classnames from 'classnames';
-import { useEffect, useRef, useMemo } from '@wordpress/element';
+import { useEffect, useMemo, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 import { useResizeObserver } from '@wordpress/compose';
 import { useDispatch, useSelect, dispatch, select } from '@wordpress/data';
-import { doAction } from '@wordpress/hooks';
+import { applyFilters, doAction } from '@wordpress/hooks';
 import {
 	useBlockProps,
 	useInnerBlocksProps,
@@ -23,8 +23,6 @@ import CropScreen from '../../screens/Crop';
 import LoadingScreen from '../../screens/Loading';
 import FeaturedImageScreen from '../../screens/FeaturedImageEdit';
 import globalStylesStore from '../../store/global-styles';
-import getStyles from './block-styles';
-import getStylesCaption from '../photo-caption-block/block-styles';
 
 // For storing unique IDs.
 const uniqueIds = [];
@@ -147,13 +145,27 @@ const PhotoBlock = ( props ) => {
 		setPhotoMode( attributes.photoMode );
 	}, [] );
 
+	const globalStyleData = useSelect(
+		( newSelect ) => newSelect( globalStylesStore ).getGlobalStyleBySlug( props.attributes.globalStyle ),
+		[ props.attributes.globalStyle ]
+	);
+	const mergedAttributes = useMemo( () => {
+		return applyFilters(
+			'dlx_photo_block_attributes',
+			props.attributes || {},
+			props.attributes.globalStyle,
+			clientId,
+			'photo'
+		);
+	}, [ props.attributes, clientId, globalStyleData ] );
+
 	const {
 		uniqueId,
 		align,
 		globalStyle,
 		photoDropShadow,
 		photoPosition,
-	} = props.attributes;
+	} = mergedAttributes;
 
 	const { globalStyleCSSClassName } = useSelect( ( newSelect ) => {
 		const maybeGlobalStyle = newSelect( globalStylesStore ).getGlobalStyleBySlug( globalStyle );
@@ -320,51 +332,8 @@ const PhotoBlock = ( props ) => {
 		</>
 	);
 
-	const {
-		getGlobalStyles,
-		globalStyleRefresh,
-	} = useSelect( ( select ) => ( {
-		...select( globalStylesStore ),
-		getGlobalStyles: select( globalStylesStore ).getGlobalStyles,
-		globalStyleRefresh: select( globalStylesStore ).getGlobalStyleRefresh(),
-	} ) );
-
-	const blockStyles = useMemo( () => {
-		const globalStyles = getGlobalStyles();
-		if ( Object.keys( globalStyles ).length === 0 ) {
-			return '';
-		}
-
-		let photoStyles = '';
-		Object.values( globalStyles ).forEach( ( globalStyle ) => {
-			const photoAttributes = globalStyle.content.photoAttributes;
-			const captionAttributes = globalStyle.content.captionAttributes;
-
-			// Desktop styles (base styles)
-			let deviceStyles = getStyles( photoAttributes, 'desktop', globalStyle.css_class, true );
-			deviceStyles += getStylesCaption( captionAttributes, 'desktop', globalStyle.css_class, true );
-			photoStyles += deviceStyles;
-
-			// Tablet styles
-			deviceStyles = getStyles( photoAttributes, 'tablet', globalStyle.css_class, true );
-			deviceStyles += getStylesCaption( captionAttributes, 'tablet', globalStyle.css_class, true );
-			if ( deviceStyles ) {
-				photoStyles += `@media screen and (max-width: 1024px) { ${ deviceStyles } }`;
-			}
-
-			// Mobile styles
-			deviceStyles = getStyles( photoAttributes, 'mobile', globalStyle.css_class, true );
-			deviceStyles += getStylesCaption( captionAttributes, 'mobile', globalStyle.css_class, true );
-			if ( deviceStyles ) {
-				photoStyles += `@media screen and (max-width: 768px) { ${ deviceStyles } }`;
-			}
-		} );
-		return photoStyles;
-	}, [ getGlobalStyles, globalStyleRefresh ] );
-
 	return (
 		<>
-			{ blockStyles && <style>{ blockStyles }</style> }
 			<div { ...blockProps }>
 				{ block }
 			</div>

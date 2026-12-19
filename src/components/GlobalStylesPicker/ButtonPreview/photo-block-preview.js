@@ -124,7 +124,7 @@ const PhotoBlockPreview = ( { globalStyle, photoAttributes, captionAttributes, u
 							{ photoImg }
 							{ 'overlay' === captionPosition && (
 								<div
-									className="dlx-photo-block__screen-edit-caption dlx-photo-block__caption dlx-photo-block__caption--overlay"
+									className="dlx-photo-block__screen-edit-caption dlx-photo-block__caption dlx-photo-block__caption--has-overlay"
 								>
 									<CaptionBlockPreview
 										photoAttributes={ photoAttributes }

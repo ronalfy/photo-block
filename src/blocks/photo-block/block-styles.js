@@ -1,4 +1,4 @@
-import { getValueWithUnit, buildDimensionsCSS, buildBorderCSS } from '../../utils/TypographyHelper';
+import { getValueWithUnit, buildDimensionsCSS, buildBorderCSS, getHierarchicalFlatValue, wrapResponsiveStyles, isExplicitValue } from '../../utils/TypographyHelper';
 import hexToRgba from 'hex-to-rgba';
 import rgb2hex from 'rgb2hex';
 import { getAspectRatio, aspectRatioRegex } from '../../utils/AspectRatioHelper';
@@ -11,19 +11,18 @@ import { getAspectRatio, aspectRatioRegex } from '../../utils/AspectRatioHelper'
  * @return {string} The color in hex, rgba, or CSS var format.
  */
 const getColor = ( colorValue, opacityValue = 1 ) => {
-	// Test for CSS var values in color value.
+	if ( ! colorValue ) {
+		return '';
+	}
 	if ( colorValue.indexOf( 'var(' ) === 0 ) {
 		return colorValue;
 	}
 
-	// Test for RGBA at the beginning, and return value.
 	if ( colorValue.indexOf( 'rgba' ) === 0 ) {
-		// Calculate hex value from rgba.
 		const hex = rgb2hex( colorValue ).hex;
 		return hexToRgba( hex, opacityValue );
 	}
 
-	// Test for RGB at the beginning, and return hex if found.
 	if ( colorValue.indexOf( 'rgb' ) === 0 ) {
 		return hexToRgba( rgb2hex( colorValue ).hex, opacityValue );
 	}
@@ -35,15 +34,18 @@ const getColor = ( colorValue, opacityValue = 1 ) => {
 	return colorValue;
 };
 
-const getStyles = (attributes, deviceType, uniqueId, useClass = false ) => {
-	// If attributes are empty, return empty string.
-	if ( attributes.length === 0 ) {
+const cssDecl = ( property, value ) => {
+	if ( ! isExplicitValue( value ) && 0 !== value && '0' !== value ) {
 		return '';
 	}
-	// Set all to use useClass.
-	useClass = true;
+	const normalized = String( value ).endsWith( ';' ) ? String( value ).slice( 0, -1 ) : value;
+	if ( ! isExplicitValue( normalized ) && 0 !== normalized && '0' !== normalized ) {
+		return '';
+	}
+	return `${ property }: ${ normalized };`;
+};
 
-	// Get variables.
+const getDeviceStyles = ( attributes, deviceType, uniqueId ) => {
 	const {
 		containerWidth,
 		containerHeight,
@@ -65,42 +67,38 @@ const getStyles = (attributes, deviceType, uniqueId, useClass = false ) => {
 		photoBorder,
 		photoBlur,
 		photoObjectFit,
-		captionCustomTypography,
-		isStackedOnMobile,
-
 	} = attributes;
-	if ( 'undefined' !== typeof isStackedOnMobile ) {
-		return '';
-	}
+
+	const prefix = `.${ uniqueId }`;
 	let styles = '';
+
 	if ( 'overlay' === captionPosition ) {
 		styles += `
-			${ useClass ? '.' : '.' }${ uniqueId } .dlx-photo-block__image-wrapper {
-				--photo-block-photo-background-color: ${ getColor( photoBackgroundColor, photoBackgroundColorOpacity ) };
-				--photo-block-photo-background-Color-opacity: ${ photoBackgroundColorOpacity };
-				--photo-block-image-width: ${ getValueWithUnit( deviceType, containerWidth, 'width' ) }
-				--photo-block-image-height: ${ getValueWithUnit( deviceType, containerHeight, 'height' ) }
-				--photo-block-image-min-width: ${ getValueWithUnit( deviceType, containerMinWidth, 'min-width' ) }
-				--photo-block-image-min-height: ${ getValueWithUnit( deviceType, containerMinHeight, 'min-height' ) }
-				--photo-block-image-max-width: ${ getValueWithUnit( deviceType, containerMaxWidth, 'max-width' ) }
-				--photo-block-image-max-height: ${ getValueWithUnit( deviceType, containerMaxHeight, 'max-height' ) }
-				--photo-block-image-padding: ${ buildDimensionsCSS( photoPaddingSize, deviceType ) };
-				--photo-block-image-margin: ${ buildDimensionsCSS( photoMarginSize, deviceType ) };
-				${ buildBorderCSS( photoBorder, deviceType, '--photo-block-image' ) };
-				--photo-block-photo-border-radius: ${ buildDimensionsCSS( photoBorderRadius, deviceType ) };
+			${ prefix } .dlx-photo-block__image-wrapper {
+				${ cssDecl( '--photo-block-photo-background-color', getColor( photoBackgroundColor, photoBackgroundColorOpacity ) ) }
+				${ cssDecl( '--photo-block-image-width', getValueWithUnit( deviceType, containerWidth, 'width' ) ) }
+				${ cssDecl( '--photo-block-image-height', getValueWithUnit( deviceType, containerHeight, 'height' ) ) }
+				${ cssDecl( '--photo-block-image-min-width', getValueWithUnit( deviceType, containerMinWidth, 'min-width' ) ) }
+				${ cssDecl( '--photo-block-image-min-height', getValueWithUnit( deviceType, containerMinHeight, 'min-height' ) ) }
+				${ cssDecl( '--photo-block-image-max-width', getValueWithUnit( deviceType, containerMaxWidth, 'max-width' ) ) }
+				${ cssDecl( '--photo-block-image-max-height', getValueWithUnit( deviceType, containerMaxHeight, 'max-height' ) ) }
+				${ cssDecl( '--photo-block-image-padding', buildDimensionsCSS( photoPaddingSize, deviceType ) ) }
+				${ cssDecl( '--photo-block-image-margin', buildDimensionsCSS( photoMarginSize, deviceType ) ) }
+				${ buildBorderCSS( photoBorder, deviceType, '--photo-block-image' ) }
+				${ cssDecl( '--photo-block-photo-border-radius', buildDimensionsCSS( photoBorderRadius, deviceType ) ) }
 			}
-			${ useClass ? '.' : '.' }${ uniqueId } .dlx-photo-block__image-wrapper img {
-				--photo-block-image-opacity: ${ photoOpacity };
-				--photo-block-image-object-fit: ${ photoObjectFit };
-				--photo-block-blur: ${ photoBlur }px;
-				--photo-block-image-width: ${ 'none' !== photoObjectFit ? '100%' : 'unset' };
-				--photo-block-image-height: ${ 'none' !== photoObjectFit ? '100%' : 'unset' };
-				--photo-block-image-object-position: ${ 'custom' === photoObjectPosition ? photoObjectPositionCustom : photoObjectPosition };
+			${ prefix } .dlx-photo-block__image-wrapper img {
+				${ cssDecl( '--photo-block-image-opacity', photoOpacity ) }
+				${ cssDecl( '--photo-block-image-object-fit', photoObjectFit ) }
+				${ cssDecl( '--photo-block-blur', `${ photoBlur }px` ) }
+				${ cssDecl( '--photo-block-image-width', 'none' !== photoObjectFit ? '100%' : '' ) }
+				${ cssDecl( '--photo-block-image-height', 'none' !== photoObjectFit ? '100%' : '' ) }
+				${ cssDecl( '--photo-block-image-object-position', 'custom' === photoObjectPosition ? photoObjectPositionCustom : photoObjectPosition ) }
 			}
 		`;
-		if ( photoDropShadow.enabled ) {
+		if ( photoDropShadow?.enabled ) {
 			styles += `
-				${ useClass ? '.' : '.' }${ uniqueId } .dlx-photo-block__image-wrapper {
+				${ prefix } .dlx-photo-block__image-wrapper {
 					--photo-block-image-drop-shadow-horizontal: ${ photoDropShadow.horizontal }px;
 					--photo-block-image-drop-shadow-vertical: ${ photoDropShadow.vertical }px;
 					--photo-block-image-drop-shadow-blur: ${ photoDropShadow.blur }px;
@@ -111,36 +109,35 @@ const getStyles = (attributes, deviceType, uniqueId, useClass = false ) => {
 		}
 	} else {
 		styles += `
-			${ useClass ? '.' : '.' }${ uniqueId } .dlx-photo-block__image-wrapper {
-				--photo-block-photo-background-color: ${ getColor( photoBackgroundColor, photoBackgroundColorOpacity ) };
-				--photo-block-image-width: ${ getValueWithUnit( deviceType, containerWidth, 'width' ) }
-				--photo-block-image-height: ${ getValueWithUnit( deviceType, containerHeight, 'height' ) }
-				--photo-block-image-min-width: ${ getValueWithUnit( deviceType, containerMinWidth, 'min-width' ) }
-				--photo-block-image-min-height: ${ getValueWithUnit( deviceType, containerMinHeight, 'min-height' ) }
-				--photo-block-image-max-width: ${ getValueWithUnit( deviceType, containerMaxWidth, 'max-width' ) }
-				--photo-block-image-max-height: ${ getValueWithUnit( deviceType, containerMaxHeight, 'max-height' ) }
-				--photo-block-photo-border-radius: ${ buildDimensionsCSS( photoBorderRadius, deviceType ) };
+			${ prefix } .dlx-photo-block__image-wrapper {
+				${ cssDecl( '--photo-block-photo-background-color', getColor( photoBackgroundColor, photoBackgroundColorOpacity ) ) }
+				${ cssDecl( '--photo-block-image-width', getValueWithUnit( deviceType, containerWidth, 'width' ) ) }
+				${ cssDecl( '--photo-block-image-height', getValueWithUnit( deviceType, containerHeight, 'height' ) ) }
+				${ cssDecl( '--photo-block-image-min-width', getValueWithUnit( deviceType, containerMinWidth, 'min-width' ) ) }
+				${ cssDecl( '--photo-block-image-min-height', getValueWithUnit( deviceType, containerMinHeight, 'min-height' ) ) }
+				${ cssDecl( '--photo-block-image-max-width', getValueWithUnit( deviceType, containerMaxWidth, 'max-width' ) ) }
+				${ cssDecl( '--photo-block-image-max-height', getValueWithUnit( deviceType, containerMaxHeight, 'max-height' ) ) }
+				${ cssDecl( '--photo-block-photo-border-radius', buildDimensionsCSS( photoBorderRadius, deviceType ) ) }
 			}
-			${ useClass ? '.' : '.' }${ uniqueId } .dlx-photo-block__image-wrapper img {
-				--photo-block-image-opacity: ${ photoOpacity };
-				--photo-block-image-object-fit: ${ photoObjectFit };
-				--photo-block-blur: ${ photoBlur }px;
-				--photo-block-image-width: ${ 'none' !== photoObjectFit ? '100%' : 'unset' };
-				--photo-block-image-height: ${ 'none' !== photoObjectFit ? '100%' : 'unset' };
-				--photo-block-image-object-position: ${ 'custom' === photoObjectPosition ? photoObjectPositionCustom : photoObjectPosition };
-				--photo-block-image-padding: ${ buildDimensionsCSS( photoPaddingSize, deviceType ) };
-				--photo-block-image-margin: ${ buildDimensionsCSS( photoMarginSize, deviceType ) };
-				${ buildBorderCSS( photoBorder, deviceType, '--photo-block-image' ) };
-				--photo-block-photo-border-radius: ${ buildDimensionsCSS( photoBorderRadius, deviceType ) };
+			${ prefix } .dlx-photo-block__image-wrapper img {
+				${ cssDecl( '--photo-block-image-opacity', photoOpacity ) }
+				${ cssDecl( '--photo-block-image-object-fit', photoObjectFit ) }
+				${ cssDecl( '--photo-block-blur', `${ photoBlur }px` ) }
+				${ cssDecl( '--photo-block-image-width', 'none' !== photoObjectFit ? '100%' : '' ) }
+				${ cssDecl( '--photo-block-image-height', 'none' !== photoObjectFit ? '100%' : '' ) }
+				${ cssDecl( '--photo-block-image-object-position', 'custom' === photoObjectPosition ? photoObjectPositionCustom : photoObjectPosition ) }
+				${ cssDecl( '--photo-block-image-padding', buildDimensionsCSS( photoPaddingSize, deviceType ) ) }
+				${ cssDecl( '--photo-block-image-margin', buildDimensionsCSS( photoMarginSize, deviceType ) ) }
+				${ buildBorderCSS( photoBorder, deviceType, '--photo-block-image' ) }
+				${ cssDecl( '--photo-block-photo-border-radius', buildDimensionsCSS( photoBorderRadius, deviceType ) ) }
 			}
 		`;
 	}
 
-	// Apply outer margin to container.
-	styles += `${ useClass ? '.' : '.' }${ uniqueId } .dlx-photo-block__figure { --photo-block-figure-margin: ${ buildDimensionsCSS( photoMarginSize, deviceType ) }; }`;
-	if ( photoDropShadow.enabled ) {
+	styles += `${ prefix } .dlx-photo-block__figure { ${ cssDecl( '--photo-block-figure-margin', buildDimensionsCSS( photoMarginSize, deviceType ) ) } }`;
+	if ( photoDropShadow?.enabled ) {
 		styles += `
-			.dlx-has-drop-shadow ${ useClass ? '.' : '.' }${ uniqueId } img {
+			.dlx-has-drop-shadow ${ prefix } img {
 				--photo-block-image-drop-shadow-horizontal: ${ photoDropShadow.horizontal }px;
 				--photo-block-image-drop-shadow-vertical: ${ photoDropShadow.vertical }px;
 				--photo-block-image-drop-shadow-blur: ${ photoDropShadow.blur }px;
@@ -149,16 +146,28 @@ const getStyles = (attributes, deviceType, uniqueId, useClass = false ) => {
 			}
 		`;
 	}
-	if ( photoAspectRatio ) {
-		if ( photoAspectRatio[ deviceType ] && aspectRatioRegex.test( photoAspectRatio[ deviceType ] ) ) {
-			styles += `
-				${ useClass ? '.' : '.' }${ uniqueId } .dlx-photo-block__image-wrapper img {
-					--photo-block-image-aspect-ratio: ${ getAspectRatio( photoAspectRatio[ deviceType ] ) } !important;
-				}
-			`;
-		}
+
+	const aspectRatio = getHierarchicalFlatValue( photoAspectRatio, deviceType );
+	if ( aspectRatio && aspectRatioRegex.test( aspectRatio ) ) {
+		styles += `
+			${ prefix } .dlx-photo-block__image-wrapper img {
+				--photo-block-image-aspect-ratio: ${ getAspectRatio( aspectRatio ) } !important;
+			}
+		`;
 	}
+
 	return styles;
+};
+
+const getStyles = ( attributes, deviceType, uniqueId ) => {
+	if ( ! attributes || attributes.length === 0 ) {
+		return '';
+	}
+	if ( 'undefined' !== typeof attributes.isStackedOnMobile ) {
+		return '';
+	}
+
+	return wrapResponsiveStyles( ( screenSize ) => getDeviceStyles( attributes, screenSize, uniqueId ) );
 };
 
 export default getStyles;

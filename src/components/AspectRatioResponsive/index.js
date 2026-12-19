@@ -18,7 +18,7 @@ import HeadingIconResponsive from '../HeadingIconResponsive';
 import { getAspectRatio, aspectRatioRegex } from '../../utils/AspectRatioHelper';
 
 const AspectRatioResponsiveControl = ( props ) => {
-	const [ screenSize ] = useState( props.screenSize );
+	const screenSize = props.screenSize;
 	const aspectRatioRef = useRef( null );
 	const getDefaultValues = ( newProps ) => {
 		return {

@@ -12,6 +12,7 @@ import { CircleMinus, Palette } from 'lucide-react';
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import globalStylesStore from '../../store/global-styles';
 import GlobalStylesButtonPreview from './ButtonPreview';
+import { omitPhotoIdentity, pickPhotoIdentity } from '../../utils/photoIdentity';
 
 const GlobalStylesPicker = ( props ) => {
 	const [ isRemoveModalOpen, setIsRemoveModalOpen ] = useState( false );
@@ -107,32 +108,24 @@ const GlobalStylesPicker = ( props ) => {
 									if ( hasGlobalStyle( props.attributes.globalStyle ) ) {
 										const globalStyle = getGlobalStyleBySlug( props.attributes.globalStyle );
 
-										// Reset global style in attributes.
-										const newGlobalStyle = {
-											globalStyle: 'none',
-										};
+										// Keep the current look, but leave photo identity on the block.
 										const photoAttributes = {
-											...globalStyle.content.photoAttributes,
-											...newGlobalStyle,
+											...omitPhotoIdentity( globalStyle.content.photoAttributes ),
+											...pickPhotoIdentity( props.attributes ),
+											uniqueId: props.attributes.uniqueId,
+											screen: props.attributes.screen,
+											dataScreen: props.attributes.dataScreen,
+											altText: props.attributes.altText,
+											htmlAnchor: props.attributes.htmlAnchor,
+											globalStyle: 'none',
 										};
 										const captionAttributes = {
 											...globalStyle.content.captionAttributes,
-											...newGlobalStyle,
+											globalStyle: 'none',
 										};
 
-										// Strip out keys that should not be applied to the photo.
-										const photoAttributesToStrip = [
-											'inQueryLoop',
-										];
-										photoAttributesToStrip.forEach( ( key ) => {
-											delete photoAttributes[ key ];
-										} );
-										const captionAttributesToStrip = [
-											'inQueryLoop',
-										];
-										captionAttributesToStrip.forEach( ( key ) => {
-											delete captionAttributes[ key ];
-										} );
+										delete photoAttributes.inQueryLoop;
+										delete captionAttributes.inQueryLoop;
 
 										// Need to apply global styles to the photo.
 										updateBlockAttributes( props.clientId, photoAttributes );

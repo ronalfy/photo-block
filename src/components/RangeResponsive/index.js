@@ -40,14 +40,17 @@ const RangeResponsiveControl = ( props ) => {
 	} );
 
 	const formValues = useWatch( { control } );
+	const { isDirty } = useFormState( { control } );
 
 	const {
 		onValuesChange,
 	} = props;
 
 	useEffect( () => {
-		onValuesChange( formValues );
-	}, [ formValues ] );
+		if ( isDirty ) {
+			onValuesChange( formValues );
+		}
+	}, [ formValues, isDirty ] );
 
 	useEffect( () => {
 		setScreenSize( props.screenSize );
@@ -85,7 +88,10 @@ const RangeResponsiveControl = ( props ) => {
 						<RangeControl
 							__next40pxDefaultSize={ true }
 							__nextHasNoMarginBottom={ true }
-							value={ parseInt( geHierarchicalPlaceholderValue( props.values, screenSize, getValues( screenSize ).value, 'value' ) || 0 ) }
+							value={ ( () => {
+								const resolved = geHierarchicalPlaceholderValue( props.values, screenSize, getValues( screenSize ).value, 'value' );
+								return '' === resolved || null === resolved || typeof resolved === 'undefined' ? '' : parseInt( resolved, 10 );
+							} )() }
 							onChange={ ( newValue ) => {
 								onChange( newValue );
 							} }

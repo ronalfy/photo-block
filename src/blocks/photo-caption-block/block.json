@@ -76,12 +76,12 @@
 			"type": "object",
 			"default": {
 				"mobile": {
-					"value": "14",
-					"unit": "px"
+					"value": "",
+					"unit": ""
 				},
 				"tablet": {
-					"value": "14",
-					"unit": "px"
+					"value": "",
+					"unit": ""
 				},
 				"desktop": {
 					"value": "16",

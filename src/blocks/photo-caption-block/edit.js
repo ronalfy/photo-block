@@ -173,22 +173,13 @@ const PhotoCaptionBlock = ( props ) => {
 	const blockUniqueId = context[ 'photo-block/uniqueId' ];
 	const globalStyle = context[ 'photo-block/globalStyle' ];
 
-	let attributes = props.attributes || {};
-
-	// Apply filters to attributes.
-	useEffect( () => {
-		const oldAttrs = { ...props.attributes };
-		attributes = applyFilters( 'dlx_photo_block_attributes', props.attributes, globalStyle, clientId, 'caption' );
-
-		// Determine if caption position changed.
-		if ( oldAttrs.captionPosition !== attributes.captionPosition ) {
-			setCaptionPosition( attributes.captionPosition );
-		}
-		// Determine if mode has changed.
-		if ( oldAttrs.mode !== attributes.mode ) {
-			setAttributes( { mode: attributes.mode } );
-		}
-	}, [ props.attributes, globalStyle ] );
+	const globalStyleData = useSelect(
+		( newSelect ) => newSelect( globalStylesStore ).getGlobalStyleBySlug( globalStyle ),
+		[ globalStyle ]
+	);
+	const attributes = useMemo( () => {
+		return applyFilters( 'dlx_photo_block_attributes', props.attributes || {}, globalStyle, clientId, 'caption' );
+	}, [ props.attributes, globalStyle, clientId, globalStyleData ] );
 
 	const {
 		setCaptionPosition,
@@ -1612,7 +1603,7 @@ const PhotoCaptionBlock = ( props ) => {
 	 */
 	const getCaption = ( maybeOverlayStyles = '', maybeUniqueId = '' ) => {
 		const figClasses = classnames( `dlx-photo-block__caption ${ uniqueId } ${ globalStyle } align${ captionAlign } ${ globalStyleCSSClassName } ${ maybeOverlayStyles }`, {
-			'has-smart-styles': ( 'advanced' === mode && 'data' !== photoMode && 'featuredImage' !== photoMode ),
+			'has-smart-styles': ( 'advanced' === mode && 'data' !== photoMode && 'featuredImage' !== photoMode && enableSmartStyles ),
 		} );
 
 		// If we're in data mode or a featured image, show the dynamic caption.
@@ -1690,11 +1681,8 @@ const PhotoCaptionBlock = ( props ) => {
 	);
 
 	const styles = useMemo( () => {
-		if ( ! hasGlobalStyle( globalStyle ) ) {
-			return getStyles( attributes, deviceType, uniqueId );
-		}
-		return '';
-	}, [ attributes, deviceType, uniqueId, hasGlobalStyle, globalStyle ] );
+		return getStyles( attributes, deviceType, uniqueId );
+	}, [ attributes, deviceType, uniqueId ] );
 
 	/**
 	 * Get overlay container classes.
@@ -1702,6 +1690,7 @@ const PhotoCaptionBlock = ( props ) => {
 	const overlayStyles = classnames(
 		'dlx-photo-block__caption-overlay',
 		uniqueId,
+		globalStyleCSSClassName,
 		`overlay-type-${ overlayBackgroundType }`,
 		{
 			'is-overlay': 'overlay' === captionPosition,
@@ -1730,6 +1719,8 @@ const PhotoCaptionBlock = ( props ) => {
 				className={
 					classnames(
 						'dlx-photo-block__caption-wrapper',
+						uniqueId,
+						globalStyleCSSClassName,
 						{
 							'overlay-display-hover': 'overlay' === captionPosition && overlayDisplayOnHover,
 							'overlay-slide-down': overlayDisplayAnimation === 'slide-down',

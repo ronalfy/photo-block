@@ -4,7 +4,9 @@ import {
 	useState,
 	useEffect,
 	forwardRef,
+	useMemo,
 } from '@wordpress/element';
+import { applyFilters } from '@wordpress/hooks';
 import {
 	Spinner,
 	ToolbarGroup,
@@ -58,7 +60,20 @@ for ( const key in photoBlock.imageSizes ) {
 }
 
 const FeaturedImageScreen = forwardRef( ( props, ref ) => {
-	const { attributes, setAttributes, innerBlockProps, context, blockUniqueId, clientId } = props;
+	const { setAttributes, innerBlockProps, context, blockUniqueId, clientId } = props;
+	const globalStyleData = useSelect(
+		( newSelect ) => newSelect( globalStylesStore ).getGlobalStyleBySlug( props.attributes?.globalStyle ),
+		[ props.attributes?.globalStyle ]
+	);
+	const attributes = useMemo( () => {
+		return applyFilters(
+			'dlx_photo_block_attributes',
+			props.attributes || {},
+			props.attributes?.globalStyle,
+			clientId,
+			'photo'
+		);
+	}, [ props.attributes, clientId, globalStyleData ] );
 	const { postId } = context;
 	const [ mediaLinkPopover, setMediaLinkPopover ] = useState( false );
 	const [ mediaLinkRef, setMediaLinkRef ] = useState( null );

@@ -523,7 +523,7 @@ class Functions {
 	public static function generate_photo_block_css( $attributes, $unique_id, $is_class = false ) {
 		// Get Photo Block defaults.
 		$defaults   = self::get_photo_block_defaults();
-		$attributes = wp_parse_args( $attributes, $defaults );
+		$attributes = array_replace_recursive( $defaults, $attributes );
 
 		// Placeholder for all CSS styles generated.
 		$css_output = '';
@@ -535,23 +535,23 @@ class Functions {
 			$is_class
 		);
 
-		Functions::add_hierarchical_unit( $css_helper, $attributes['containerWidth'], 'width', 'width', '', '--photo-block-image-width' );
-		Functions::add_hierarchical_unit( $css_helper, $attributes['containerMaxWidth'], 'max-width', 'width', '', '--photo-block-image-max-width' );
-		Functions::add_hierarchical_unit( $css_helper, $attributes['containerMinWidth'], 'min-width', 'width', '', '--photo-block-image-min-width' );
-		Functions::add_hierarchical_unit( $css_helper, $attributes['containerHeight'], 'height', 'width', '', '--photo-block-image-height' );
-		Functions::add_hierarchical_unit( $css_helper, $attributes['containerMaxHeight'], 'max-height', 'width', '', '--photo-block-image-max-height' );
-		Functions::add_hierarchical_unit( $css_helper, $attributes['containerMinHeight'], 'min-height', 'width', '', '--photo-block-image-min-height' );
+		self::add_hierarchical_unit( $css_helper, $attributes['containerWidth'], 'width', 'width', '', '--photo-block-image-width' );
+		self::add_hierarchical_unit( $css_helper, $attributes['containerMaxWidth'], 'max-width', 'width', '', '--photo-block-image-max-width' );
+		self::add_hierarchical_unit( $css_helper, $attributes['containerMinWidth'], 'min-width', 'width', '', '--photo-block-image-min-width' );
+		self::add_hierarchical_unit( $css_helper, $attributes['containerHeight'], 'height', 'width', '', '--photo-block-image-height' );
+		self::add_hierarchical_unit( $css_helper, $attributes['containerMaxHeight'], 'max-height', 'width', '', '--photo-block-image-max-height' );
+		self::add_hierarchical_unit( $css_helper, $attributes['containerMinHeight'], 'min-height', 'width', '', '--photo-block-image-min-height' );
 
 		// Convert the photo background color to rgba.
-		$photo_background_color = Functions::hex_to_rgba( $attributes['photoBackgroundColor'], $attributes['photoBackgroundColorOpacity'] );
+		$photo_background_color = self::hex_to_rgba( $attributes['photoBackgroundColor'], $attributes['photoBackgroundColorOpacity'] );
 		if ( is_wp_error( $photo_background_color ) ) {
 			$photo_background_color = $attributes['photoBackgroundColor'];
 		}
-		Functions::add_css_property( $css_helper, 'background-color', $photo_background_color, '--photo-block-photo-background-color' );
-		Functions::build_dimension_css( $css_helper, $attributes['photoBorderRadius'], 'border-radius', '--photo-block-photo-border-radius' );
-		Functions::build_border_css( $css_helper, $attributes['photoBorder'], '--photo-block-image-border' );
-		Functions::build_dimension_css( $css_helper, $attributes['photoPaddingSize'], 'padding', '--photo-block-image-padding' );
-		Functions::build_dimension_css( $css_helper, $attributes['photoMarginSize'], 'margin', '--photo-block-image-margin' );
+		self::add_css_property( $css_helper, 'background-color', $photo_background_color, '--photo-block-photo-background-color' );
+		self::build_dimension_css( $css_helper, $attributes['photoBorderRadius'], 'border-radius', '--photo-block-photo-border-radius' );
+		self::build_border_css( $css_helper, $attributes['photoBorder'], '--photo-block-image-border' );
+		self::build_dimension_css( $css_helper, $attributes['photoPaddingSize'], 'padding', '--photo-block-image-padding' );
+		self::build_dimension_css( $css_helper, $attributes['photoMarginSize'], 'margin', '--photo-block-image-margin' );
 		$css_output .= $css_helper->get_css();
 
 		// Output image styles.
@@ -560,39 +560,39 @@ class Functions {
 			'img',
 			$is_class
 		);
-		Functions::add_css_property( $image_css_helper, 'opacity', (float) $attributes['photoOpacity'], '--photo-block-image-opacity' );
+		self::add_css_property( $image_css_helper, 'opacity', (float) $attributes['photoOpacity'], '--photo-block-image-opacity' );
 		if ( $attributes['photoBlur'] && $attributes['photoBlur'] > 0 ) {
-			Functions::add_css_property( $image_css_helper, 'filter', (int) $attributes['photoBlur'] . 'px', '--photo-block-blur' );
+			self::add_css_property( $image_css_helper, 'filter', (int) $attributes['photoBlur'] . 'px', '--photo-block-blur' );
 		}
 		if ( $attributes['photoAspectRatio'] ) {
-			Functions::build_aspect_ratio_css( $image_css_helper, $attributes['photoAspectRatio'], '--photo-block-image-aspect-ratio' );
+			self::build_aspect_ratio_css( $image_css_helper, $attributes['photoAspectRatio'], '--photo-block-image-aspect-ratio' );
 		}
 		if ( 'none' !== $attributes['photoObjectFit'] ) {
-			Functions::add_css_property( $image_css_helper, 'object-fit', $attributes['photoObjectFit'], '--photo-block-image-object-fit' );
-			Functions::add_css_property( $image_css_helper, 'width', '100%' );
-			Functions::add_css_property( $image_css_helper, 'height', '100%' );
+			self::add_css_property( $image_css_helper, 'object-fit', $attributes['photoObjectFit'], '--photo-block-image-object-fit' );
+			self::add_css_property( $image_css_helper, 'width', '100%' );
+			self::add_css_property( $image_css_helper, 'height', '100%' );
 		}
 		if ( 'none' !== $attributes['photoObjectFit'] && 'none' !== $attributes['photoObjectPosition'] ) {
 			if ( 'custom' === $attributes['photoObjectPosition'] && '' !== $attributes['photoObjectPositionCustom'] ) {
-				Functions::add_css_property( $image_css_helper, 'object-position', $attributes['photoObjectPositionCustom'], '--photo-block-image-object-position' );
+				self::add_css_property( $image_css_helper, 'object-position', $attributes['photoObjectPositionCustom'], '--photo-block-image-object-position' );
 			} else {
-				Functions::add_css_property( $image_css_helper, 'object-position', $attributes['photoObjectPosition'], '--photo-block-image-object-position' );
+				self::add_css_property( $image_css_helper, 'object-position', $attributes['photoObjectPosition'], '--photo-block-image-object-position' );
 			}
 		}
 		if ( 'none' !== $attributes['photoObjectFit'] && 'custom' === $attributes['photoObjectPosition'] && '' !== $attributes['photoObjectPositionCustom'] ) {
-			Functions::add_css_property( $image_css_helper, 'object-position', $attributes['photoObjectPositionCustom'] );
+			self::add_css_property( $image_css_helper, 'object-position', $attributes['photoObjectPositionCustom'] );
 		}
 		if ( 'overlay' !== $attributes['captionPosition'] ) {
-			Functions::build_dimension_css( $image_css_helper, $attributes['photoPaddingSize'], 'padding', '--photo-block-image-padding' );
-			Functions::build_dimension_css( $image_css_helper, $attributes['photoMarginSize'], 'margin', '--photo-block-image-margin' );
-			Functions::build_dimension_css( $image_css_helper, $attributes['photoBorderRadius'], 'border-radius', '--photo-block-photo-border-radius' );
+			self::build_dimension_css( $image_css_helper, $attributes['photoPaddingSize'], 'padding', '--photo-block-image-padding' );
+			self::build_dimension_css( $image_css_helper, $attributes['photoMarginSize'], 'margin', '--photo-block-image-margin' );
+			self::build_dimension_css( $image_css_helper, $attributes['photoBorderRadius'], 'border-radius', '--photo-block-photo-border-radius' );
 		}
 
 		$css_output .= $image_css_helper->get_css();
 
 		// Add photo drop shadow.
 		if ( (bool) $attributes['photoDropShadow']['enabled'] && 'overlay' !== $attributes['captionPosition'] ) {
-			$drop_shadow_color = Functions::hex_to_rgba( $attributes['photoDropShadow']['color'], $attributes['photoDropShadow']['opacity'] );
+			$drop_shadow_color = self::hex_to_rgba( $attributes['photoDropShadow']['color'], $attributes['photoDropShadow']['opacity'] );
 			if ( is_wp_error( $drop_shadow_color ) ) {
 				$drop_shadow_color = 'rgba(0,0,0,1)';
 			}
@@ -613,7 +613,7 @@ class Functions {
 			);
 		}
 		if ( (bool) $attributes['photoDropShadow']['enabled'] && 'overlay' === $attributes['captionPosition'] ) {
-			$drop_shadow_color = Functions::hex_to_rgba( $attributes['photoDropShadow']['color'], $attributes['photoDropShadow']['opacity'] );
+			$drop_shadow_color = self::hex_to_rgba( $attributes['photoDropShadow']['color'], $attributes['photoDropShadow']['opacity'] );
 			if ( is_wp_error( $drop_shadow_color ) ) {
 				$drop_shadow_color = 'rgba(0,0,0,1)';
 			}
@@ -657,7 +657,7 @@ class Functions {
 	public static function generate_photo_block_caption_css( $attributes, $unique_id, $is_class = false ) {
 		// Get the defaults.
 		$defaults   = self::get_photo_caption_block_defaults();
-		$attributes = wp_parse_args( $attributes, $defaults );
+		$attributes = array_replace_recursive( $defaults, $attributes );
 
 		// Begin styles.
 		$css_output = '';
@@ -667,33 +667,38 @@ class Functions {
 			$is_class
 		);
 		$mode       = $attributes['mode'] ?? 'single';
-		Functions::add_hierarchical_unit( $css_helper, $attributes['containerWidth'], 'width', 'width', '', '--photo-block-caption-width' );
-		Functions::add_hierarchical_unit( $css_helper, $attributes['containerMaxWidth'], 'max-width', 'width', '', '--photo-block-caption-max-width' );
-		Functions::add_hierarchical_unit( $css_helper, $attributes['containerMinWidth'], 'min-width', 'width', '', '--photo-block-caption-min-width' );
-		Functions::add_hierarchical_unit( $css_helper, $attributes['containerHeight'], 'height', 'width', '', '--photo-block-caption-height' );
-		Functions::add_hierarchical_unit( $css_helper, $attributes['containerMaxHeight'], 'max-height', 'width', '', '--photo-block-caption-max-height' );
-		Functions::add_hierarchical_unit( $css_helper, $attributes['containerMinHeight'], 'min-height', 'width', '', '--photo-block-caption-min-height' );
-		Functions::add_css_property( $css_helper, 'background-color', $attributes['captionBackgroundColor'], '--photo-block-caption-background-color' );
-		Functions::build_dimension_css( $css_helper, $attributes['captionBorderRadius'], 'border-radius', '--photo-block-caption-border-radius' );
-		Functions::build_dimension_css( $css_helper, $attributes['captionPaddingSize'], 'padding', '--photo-block-caption-padding' );
-		Functions::build_dimension_css( $css_helper, $attributes['captionMarginSize'], 'margin', '--photo-block-caption-margin' );
-		Functions::build_border_css( $css_helper, $attributes['captionBorder'], '--photo-block-caption-border' );
+		self::add_hierarchical_unit( $css_helper, $attributes['containerWidth'], 'width', 'width', '', '--photo-block-caption-width' );
+		self::add_hierarchical_unit( $css_helper, $attributes['containerMaxWidth'], 'max-width', 'width', '', '--photo-block-caption-max-width' );
+		self::add_hierarchical_unit( $css_helper, $attributes['containerMinWidth'], 'min-width', 'width', '', '--photo-block-caption-min-width' );
+		self::add_hierarchical_unit( $css_helper, $attributes['containerHeight'], 'height', 'width', '', '--photo-block-caption-height' );
+		self::add_hierarchical_unit( $css_helper, $attributes['containerMaxHeight'], 'max-height', 'width', '', '--photo-block-caption-max-height' );
+		self::add_hierarchical_unit( $css_helper, $attributes['containerMinHeight'], 'min-height', 'width', '', '--photo-block-caption-min-height' );
+		self::add_css_property( $css_helper, 'background-color', $attributes['captionBackgroundColor'], '--photo-block-caption-background-color' );
+		self::build_dimension_css( $css_helper, $attributes['captionBorderRadius'], 'border-radius', '--photo-block-caption-border-radius' );
+		self::build_dimension_css( $css_helper, $attributes['captionPaddingSize'], 'padding', '--photo-block-caption-padding' );
+		self::build_dimension_css( $css_helper, $attributes['captionMarginSize'], 'margin', '--photo-block-caption-margin' );
+		self::build_border_css( $css_helper, $attributes['captionBorder'], '--photo-block-caption-border' );
 
 		$attributes['dataMode'] = false;
 		if ( 'single' === $mode ) {
-			Functions::add_css_property( $css_helper, 'color', 'overlay' === $attributes['captionPosition'] ? $attributes['captionTextColorOverlay'] : $attributes['captionTextColor'], '--photo-block-caption-text-color' );
-			Functions::build_typography_css( $css_helper, $attributes['captionTypography'] );
-			Functions::add_css_property( $css_helper, 'text-align', $attributes['captionAlign'], '--photo-block-caption-text-align' );
+			self::add_css_property( $css_helper, 'color', 'overlay' === $attributes['captionPosition'] ? $attributes['captionTextColorOverlay'] : $attributes['captionTextColor'], '--photo-block-caption-text-color' );
+			self::build_typography_css( $css_helper, $attributes['captionTypography'] );
+			self::add_css_property( $css_helper, 'text-align', $attributes['captionAlign'], '--photo-block-caption-text-align' );
 
-			if ( 'custom' === $attributes['captionTypography']['desktop']['fontFamilySlug'] ) {
-				// Fill in anchor CSS.
+			$font_family_slug = self::get_hierarchical_placeholder_value(
+				$attributes['captionTypography'],
+				'desktop',
+				$attributes['captionTypography']['desktop']['fontFamilySlug'] ?? '',
+				'fontFamilySlug'
+			);
+			if ( 'custom' === $font_family_slug ) {
 				$custom_caption_font = new CSS_Helper(
 					$unique_id,
 					'.dlx-photo-block__caption-wrapper figcaption.dlx-photo-block__caption',
 					$is_class
 				);
-				$custom_font_family  = $attributes['captionTypography']['captionCustomTypography'] ?? null;
-				Functions::add_css_property( $custom_caption_font, 'font-family', $custom_font_family );
+				$custom_font_family  = $attributes['captionTypography']['captionCustomTypography'] ?? ( $attributes['captionCustomTypography'] ?? '' );
+				self::add_css_property( $custom_caption_font, 'font-family', $custom_font_family, '--photo-block-caption-font-family' );
 				$css_output .= $custom_caption_font->get_css();
 			}
 
@@ -703,7 +708,7 @@ class Functions {
 				'figcaption a',
 				$is_class
 			);
-			Functions::add_css_property( $figcaption_anchor, 'color', $attributes['captionLinkColor'], '--photo-block-caption-link-color' );
+			self::add_css_property( $figcaption_anchor, 'color', $attributes['captionLinkColor'], '--photo-block-caption-link-color' );
 			$css_output .= $figcaption_anchor->get_css();
 
 			// Get anchor hover state.
@@ -712,7 +717,7 @@ class Functions {
 				'figcaption a:hover',
 				$is_class
 			);
-			Functions::add_css_property( $figcaption_anchor_hover, 'color', $attributes['captionLinkHoverColor'], '--photo-block-caption-link-hover-color' );
+			self::add_css_property( $figcaption_anchor_hover, 'color', $attributes['captionLinkHoverColor'], '--photo-block-caption-link-color-hover' );
 			$css_output .= $figcaption_anchor_hover->get_css();
 		}
 		$css_output .= $css_helper->get_css();
@@ -723,23 +728,23 @@ class Functions {
 				'.dlx-photo-block__caption-overlay',
 				$is_class
 			);
-			Functions::build_dimension_css( $overlay_css_helper, $attributes['captionBorderRadius'], 'border-radius' );
-			Functions::add_css_property( $overlay_css_helper, 'overflow', 'hidden' );
+			self::build_dimension_css( $overlay_css_helper, $attributes['captionBorderRadius'], 'border-radius' );
+			self::add_css_property( $overlay_css_helper, 'overflow', 'hidden' );
 			$css_output .= $overlay_css_helper->get_css();
 		}
 
-		if ( 'advanced' === $mode && ! (bool) $attributes['dataMode'] ) {
+		if ( 'advanced' === $mode && ! (bool) $attributes['dataMode'] && ! empty( $attributes['enableSmartStyles'] ) ) {
 			$smart_styles = new CSS_Helper(
 				$unique_id,
 				'.dlx-photo-block__caption-wrapper figcaption.dlx-photo-block__caption',
 				$is_class
 			);
-			Functions::add_css_property( $smart_styles, '--dlx-photo-block__caption-text-color', 'overlay' === $attributes['captionPosition'] ? $attributes['captionTextColorOverlay'] : $attributes['captionTextColor'], '--photo-block-caption-text-color' );
-			Functions::add_css_property( $smart_styles, '--dlx-photo-block__caption-accent-color', $attributes['captionAccentColor'], '--photo-block-caption-accent-color' );
-			Functions::add_css_property( $smart_styles, '--dlx-photo-block__caption-secondary-color', $attributes['captionSecondaryColor'], '--photo-block-caption-secondary-color' );
-			Functions::add_css_property( $smart_styles, '--dlx-photo-block__caption-font-family', $attributes['captionTextFontFamily'], '--photo-block-caption-font-family' );
-			Functions::add_css_property( $smart_styles, '--dlx-photo-block__caption-headings-font-family', $attributes['captionHeadingsFontFamily'], '--photo-block-caption-headings-font-family' );
-			Functions::build_font_size_css( $smart_styles, $attributes['captionBaseFontSize'], '--photo-block-caption-font-size' );
+			self::add_css_property( $smart_styles, '--dlx-photo-block__caption-text-color', 'overlay' === $attributes['captionPosition'] ? $attributes['captionTextColorOverlay'] : $attributes['captionTextColor'], '--photo-block-caption-text-color' );
+			self::add_css_property( $smart_styles, '--dlx-photo-block__caption-accent-color', $attributes['captionAccentColor'], '--photo-block-caption-accent-color' );
+			self::add_css_property( $smart_styles, '--dlx-photo-block__caption-secondary-color', $attributes['captionSecondaryColor'], '--photo-block-caption-secondary-color' );
+			self::add_css_property( $smart_styles, '--dlx-photo-block__caption-font-family', $attributes['captionTextFontFamily'], '--photo-block-caption-font-family' );
+			self::add_css_property( $smart_styles, '--dlx-photo-block__caption-headings-font-family', $attributes['captionHeadingsFontFamily'], '--photo-block-caption-headings-font-family' );
+			self::build_font_size_css( $smart_styles, $attributes['captionBaseFontSize'], '--photo-block-caption-font-size' );
 			$css_output .= $smart_styles->get_css();
 		}
 
@@ -748,64 +753,64 @@ class Functions {
 
 		/* Overlay solid color styles */
 		if ( 'overlay' === $attributes['captionPosition'] && 'solid' === $attributes['overlayBackgroundType'] ) {
-			$selector = '.dlx-photo-block__caption-wrapper figcaption:before';
+			$selector = '.dlx-photo-block__caption-overlay:before';
 			if ( $is_hover_overlay ) {
-				$selector = '.dlx-photo-block__caption-wrapper:hover figcaption:before';
+				$selector = '.dlx-photo-block__caption-wrapper:hover .dlx-photo-block__caption-overlay:before';
 			}
 			$caption_overlay_styles = new CSS_Helper(
 				$unique_id,
 				$selector,
 				$is_class
 			);
-			Functions::add_css_property( $caption_overlay_styles, 'transition', 'background 0.35s ease-in-out' );
-			Functions::add_css_property( $caption_overlay_styles, 'display', 'block' );
-			Functions::add_css_property( $caption_overlay_styles, 'content', '' );
-			Functions::add_css_property( $caption_overlay_styles, 'position', 'absolute' );
-			Functions::add_css_property( $caption_overlay_styles, 'top', '0' );
-			Functions::add_css_property( $caption_overlay_styles, 'right', '0' );
-			Functions::add_css_property( $caption_overlay_styles, 'bottom', '0' );
-			Functions::add_css_property( $caption_overlay_styles, 'left', '0' );
-			Functions::add_css_property( $caption_overlay_styles, 'width', '100%' );
-			Functions::add_css_property( $caption_overlay_styles, 'height', '100%' );
-			Functions::add_css_property( $caption_overlay_styles, 'background', $attributes['overlayBackgroundColor'], '--photo-block-caption-overlay-background-color' );
-			Functions::add_css_property( $caption_overlay_styles, 'z-index', '1' );
-			Functions::build_dimension_css( $caption_overlay_styles, $attributes['overlayBorderRadius'], 'border-radius', '--photo-block-caption-overlay-border-radius' );
+			self::add_css_property( $caption_overlay_styles, 'transition', 'background 0.35s ease-in-out' );
+			self::add_css_property( $caption_overlay_styles, 'display', 'block' );
+			self::add_css_property( $caption_overlay_styles, 'content', '' );
+			self::add_css_property( $caption_overlay_styles, 'position', 'absolute' );
+			self::add_css_property( $caption_overlay_styles, 'top', '0' );
+			self::add_css_property( $caption_overlay_styles, 'right', '0' );
+			self::add_css_property( $caption_overlay_styles, 'bottom', '0' );
+			self::add_css_property( $caption_overlay_styles, 'left', '0' );
+			self::add_css_property( $caption_overlay_styles, 'width', '100%' );
+			self::add_css_property( $caption_overlay_styles, 'height', '100%' );
+			self::add_css_property( $caption_overlay_styles, 'background', $attributes['overlayBackgroundColor'], '--photo-block-caption-overlay-background-color' );
+			self::add_css_property( $caption_overlay_styles, 'z-index', '1' );
+			self::build_dimension_css( $caption_overlay_styles, $attributes['overlayBorderRadius'], 'border-radius', '--photo-block-caption-overlay-border-radius' );
 			$css_output .= $caption_overlay_styles->get_css();
 
 			$caption_overlay_hover_styles = new CSS_Helper(
 				$unique_id,
-				'.dlx-photo-block__caption-wrapper:hover figcaption:before',
+				'.dlx-photo-block__caption-wrapper:hover .dlx-photo-block__caption-overlay:before',
 				$is_class
 			);
-			Functions::add_css_property( $caption_overlay_hover_styles, 'background', $attributes['overlayBackgroundColorHover'], '--photo-block-caption-overlay-background-color-hover' );
+			self::add_css_property( $caption_overlay_hover_styles, 'background', $attributes['overlayBackgroundColorHover'], '--photo-block-caption-overlay-background-color-hover' );
 			$css_output .= $caption_overlay_hover_styles->get_css();
 		}
 
 		/* overlay gradient styles */
 		if ( 'overlay' === $attributes['captionPosition'] && 'gradient' === $attributes['overlayBackgroundType'] ) {
-			$selector = '.dlx-photo-block__caption-wrapper figcaption:before';
+			$selector = '.dlx-photo-block__caption-overlay:before';
 			if ( $is_hover_overlay ) {
-				$selector = '.dlx-photo-block__caption-wrapper:hover figcaption:before';
+				$selector = '.dlx-photo-block__caption-wrapper:hover .dlx-photo-block__caption-overlay:before';
 			}
 			$caption_overlay_gradient_styles = new CSS_Helper(
 				$unique_id,
 				$selector,
 				$is_class
 			);
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'transition', 'opacity 0.35s ease-in-out' );
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'display', 'block' );
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'content', '' );
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'position', 'absolute' );
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'top', '0' );
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'right', '0' );
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'bottom', '0' );
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'left', '0' );
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'width', '100%' );
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'height', '100%' );
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'background-image', $attributes['overlayBackgroundGradient'], '--photo-block-caption-overlay-background-gradient' );
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'opacity', $attributes['overlayBackgroundGradientOpacity'], '--photo-block-caption-overlay-background-gradient-opacity' );
-			Functions::add_css_property( $caption_overlay_gradient_styles, 'z-index', '1' );
-			Functions::build_dimension_css( $caption_overlay_gradient_styles, $attributes['overlayBorderRadius'], 'border-radius', '--photo-block-caption-overlay-border-radius' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'transition', 'opacity 0.35s ease-in-out' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'display', 'block' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'content', '' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'position', 'absolute' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'top', '0' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'right', '0' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'bottom', '0' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'left', '0' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'width', '100%' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'height', '100%' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'background-image', $attributes['overlayBackgroundGradient'], '--photo-block-caption-overlay-background-gradient' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'opacity', $attributes['overlayBackgroundGradientOpacity'], '--photo-block-caption-overlay-background-gradient-opacity' );
+			self::add_css_property( $caption_overlay_gradient_styles, 'z-index', '1' );
+			self::build_dimension_css( $caption_overlay_gradient_styles, $attributes['overlayBorderRadius'], 'border-radius', '--photo-block-caption-overlay-border-radius' );
 			$css_output .= $caption_overlay_gradient_styles->get_css();
 
 			$caption_overlay_gradient_hover_styles = new CSS_Helper(
@@ -813,7 +818,7 @@ class Functions {
 				'.dlx-photo-block__caption-overlay:hover:before',
 				$is_class
 			);
-			Functions::add_css_property( $caption_overlay_gradient_hover_styles, 'opacity', $attributes['overlayBackgroundGradientOpacityHover'] );
+			self::add_css_property( $caption_overlay_gradient_hover_styles, 'opacity', $attributes['overlayBackgroundGradientOpacityHover'] );
 			$css_output .= $caption_overlay_gradient_hover_styles->get_css();
 		}
 
@@ -824,24 +829,24 @@ class Functions {
 				'.dlx-photo-block__caption-overlay:before',
 				$is_class
 			);
-			Functions::add_css_property( $caption_overlay_image_styles, 'transition', 'opacity 0.35s ease-in-out' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'display', 'block' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'content', '' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'position', 'absolute' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'top', '0' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'right', '0' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'bottom', '0' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'left', '0' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'width', '100%' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'height', '100%' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'background-color', $attributes['overlayBackgroundImage']['backgroundColor'], '--photo-block-caption-overlay-background-image-color' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'background-image', 'url(' . $attributes['overlayBackgroundImage']['url'] . ')', '--photo-block-caption-overlay-background-image-url' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'background-position', $attributes['overlayBackgroundImage']['backgroundPosition'], '--photo-block-caption-overlay-background-image-position' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'background-repeat', $attributes['overlayBackgroundImage']['backgroundRepeat'], '--photo-block-caption-overlay-background-image-repeat' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'opacity', $attributes['overlayBackgroundImage']['backgroundOpacity'], '--photo-block-caption-overlay-background-image-opacity' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'opacity', $attributes['overlayBackgroundImage']['backgroundOpacityHover'], '--photo-block-caption-overlay-background-image-opacity-hover' );
-			Functions::add_css_property( $caption_overlay_image_styles, 'z-index', '1' );
-			Functions::build_dimension_css( $caption_overlay_image_styles, $attributes['overlayBorderRadius'], 'border-radius', '--photo-block-caption-overlay-border-radius' );
+			self::add_css_property( $caption_overlay_image_styles, 'transition', 'opacity 0.35s ease-in-out' );
+			self::add_css_property( $caption_overlay_image_styles, 'display', 'block' );
+			self::add_css_property( $caption_overlay_image_styles, 'content', '' );
+			self::add_css_property( $caption_overlay_image_styles, 'position', 'absolute' );
+			self::add_css_property( $caption_overlay_image_styles, 'top', '0' );
+			self::add_css_property( $caption_overlay_image_styles, 'right', '0' );
+			self::add_css_property( $caption_overlay_image_styles, 'bottom', '0' );
+			self::add_css_property( $caption_overlay_image_styles, 'left', '0' );
+			self::add_css_property( $caption_overlay_image_styles, 'width', '100%' );
+			self::add_css_property( $caption_overlay_image_styles, 'height', '100%' );
+			self::add_css_property( $caption_overlay_image_styles, 'background-color', $attributes['overlayBackgroundImage']['backgroundColor'], '--photo-block-caption-overlay-background-image-color' );
+			self::add_css_property( $caption_overlay_image_styles, 'background-image', 'url(' . $attributes['overlayBackgroundImage']['url'] . ')', '--photo-block-caption-overlay-background-image-url' );
+			self::add_css_property( $caption_overlay_image_styles, 'background-position', $attributes['overlayBackgroundImage']['backgroundPosition'], '--photo-block-caption-overlay-background-image-position' );
+			self::add_css_property( $caption_overlay_image_styles, 'background-repeat', $attributes['overlayBackgroundImage']['backgroundRepeat'], '--photo-block-caption-overlay-background-image-repeat' );
+			self::add_css_property( $caption_overlay_image_styles, 'opacity', $attributes['overlayBackgroundImage']['backgroundOpacity'], '--photo-block-caption-overlay-background-image-opacity' );
+			self::add_css_property( $caption_overlay_image_styles, 'opacity', $attributes['overlayBackgroundImage']['backgroundOpacityHover'], '--photo-block-caption-overlay-background-image-opacity-hover' );
+			self::add_css_property( $caption_overlay_image_styles, 'z-index', '1' );
+			self::build_dimension_css( $caption_overlay_image_styles, $attributes['overlayBorderRadius'], 'border-radius', '--photo-block-caption-overlay-border-radius' );
 			$css_output .= $caption_overlay_image_styles->get_css();
 
 			$caption_overlay_image_hover_styles = new CSS_Helper(
@@ -849,7 +854,7 @@ class Functions {
 				'.dlx-photo-block__caption-overlay:hover:before',
 				$is_class
 			);
-			Functions::add_css_property( $caption_overlay_image_hover_styles, 'opacity', $attributes['overlayBackgroundImage']['backgroundOpacityHover'], '--photo-block-caption-overlay-background-image-opacity-hover' );
+			self::add_css_property( $caption_overlay_image_hover_styles, 'opacity', $attributes['overlayBackgroundImage']['backgroundOpacityHover'], '--photo-block-caption-overlay-background-image-opacity-hover' );
 			$css_output .= $caption_overlay_image_hover_styles->get_css();
 		}
 		return $css_output;
@@ -1109,7 +1114,7 @@ class Functions {
 					// We need to get the post meta.
 					$data_post_meta_key = $attributes['dataImageSourceCustomField'] ?? '';
 					$custom_field_value = get_post_meta( $post_id, $data_post_meta_key, true );
-					$image_id           = Functions::get_image_id_or_url_from_custom_field( $custom_field_value, $data_post_meta_key );
+					$image_id           = self::get_image_id_or_url_from_custom_field( $custom_field_value, $data_post_meta_key );
 					break;
 				case 'authorAvatar':
 					$image_id = 0;
@@ -1118,7 +1123,7 @@ class Functions {
 					// Get the current author ID.
 					$post_author_id    = get_post_field( 'post_author', $post_id );
 					$author_meta_field = $attributes['dataImageSourceAuthorMeta'] ?? 'avatar';
-					$image_id          = Functions::get_author_image_from_meta( $image_size, $author_meta_field, $post_author_id );
+					$image_id          = self::get_author_image_from_meta( $image_size, $author_meta_field, $post_author_id );
 					break;
 			}
 		}
@@ -1138,7 +1143,7 @@ class Functions {
 				$is_avatar  = true;
 			}
 		} else {
-			$image_data = Functions::get_image_data( $image_id, $image_size );
+			$image_data = self::get_image_data( $image_id, $image_size );
 		}
 
 		// Get the image URL.
@@ -1149,7 +1154,7 @@ class Functions {
 				$data_fallback_image_size = $attributes['dataFallbackImageSize'] ?? 'large';
 				$maybe_data_image_id      = $attributes['dataFallbackImage']['id'] ?? 0;
 				if ( $maybe_data_image_id ) {
-					$image_data = Functions::get_image_data( $maybe_data_image_id, $data_fallback_image_size );
+					$image_data = self::get_image_data( $maybe_data_image_id, $data_fallback_image_size );
 				}
 			}
 		}
@@ -1784,6 +1789,120 @@ class Functions {
 	}
 
 	/**
+	 * Whether a responsive value is explicitly set.
+	 *
+	 * Empty strings and null inherit. Zero and false are real values.
+	 *
+	 * @param mixed $value Value to test.
+	 *
+	 * @return bool True when the value should be treated as set.
+	 */
+	public static function is_explicit_value( $value ) {
+		if ( is_bool( $value ) ) {
+			return true;
+		}
+		if ( null === $value ) {
+			return false;
+		}
+		if ( is_string( $value ) && '' === $value ) {
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Look up a responsive value for one device.
+	 *
+	 * @param array  $props    Responsive props.
+	 * @param string $device   Device key.
+	 * @param string $type     Property key.
+	 * @param string $sub_type Nested property key.
+	 *
+	 * @return mixed|null Value or null when missing.
+	 */
+	public static function get_responsive_device_value( $props, $device, $type, $sub_type = '' ) {
+		if ( ! isset( $props[ $device ] ) || ! is_array( $props[ $device ] ) ) {
+			return null;
+		}
+
+		$device_props = $props[ $device ];
+
+		if ( '' !== $sub_type ) {
+			if ( isset( $device_props[ $type ] ) && is_array( $device_props[ $type ] ) && array_key_exists( $sub_type, $device_props[ $type ] ) ) {
+				return $device_props[ $type ][ $sub_type ];
+			}
+			if ( array_key_exists( $sub_type, $device_props ) ) {
+				return $device_props[ $sub_type ];
+			}
+			return null;
+		}
+
+		if ( array_key_exists( $type, $device_props ) ) {
+			return $device_props[ $type ];
+		}
+
+		return null;
+	}
+
+	/**
+	 * Whether a dimension object has an explicit override on a device.
+	 *
+	 * @param array  $dimensions  Dimension values.
+	 * @param string $screen_size Device key.
+	 *
+	 * @return bool True when the device overrides a parent value.
+	 */
+	public static function has_explicit_dimension_override( $dimensions, $screen_size ) {
+		if ( 'desktop' === $screen_size ) {
+			return true;
+		}
+		if ( empty( $dimensions[ $screen_size ] ) || ! is_array( $dimensions[ $screen_size ] ) ) {
+			return false;
+		}
+
+		$device = $dimensions[ $screen_size ];
+		$sides  = array( 'top', 'right', 'bottom', 'left', 'topUnit', 'rightUnit', 'bottomUnit', 'leftUnit' );
+		foreach ( $sides as $side ) {
+			if ( array_key_exists( $side, $device ) && self::is_explicit_value( $device[ $side ] ) ) {
+				return true;
+			}
+		}
+
+		// unitSync is only an override when a side value is also present.
+		return false;
+	}
+
+	/**
+	 * Whether a border object has an explicit override on a device.
+	 *
+	 * @param array  $border      Border values.
+	 * @param string $screen_size Device key.
+	 *
+	 * @return bool True when the device overrides a parent value.
+	 */
+	public static function has_explicit_border_override( $border, $screen_size ) {
+		if ( 'desktop' === $screen_size ) {
+			return true;
+		}
+		if ( empty( $border[ $screen_size ] ) || ! is_array( $border[ $screen_size ] ) ) {
+			return false;
+		}
+
+		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+			if ( empty( $border[ $screen_size ][ $side ] ) || ! is_array( $border[ $screen_size ][ $side ] ) ) {
+				continue;
+			}
+			foreach ( array( 'width', 'unit', 'color', 'opacity', 'borderStyle' ) as $key ) {
+				if ( array_key_exists( $key, $border[ $screen_size ][ $side ] ) && self::is_explicit_value( $border[ $screen_size ][ $side ][ $key ] ) ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Gets the highest priority for a filter.
 	 *
 	 * @param int $subtract The amount to subtract from the high priority.
@@ -1818,18 +1937,18 @@ class Functions {
 		// Get current unit.
 		$current_unit = null;
 
-		if ( isset( $props[ $screen_size ]['unit'] ) ) {
+		if ( isset( $props[ $screen_size ]['unit'] ) && self::is_explicit_value( $props[ $screen_size ]['unit'] ) ) {
 			$current_unit = $props[ $screen_size ]['unit'];
-		} elseif ( isset( $props[ $screen_size ]['unit'][ $sub_type ] ) ) {
+		} elseif ( isset( $props[ $screen_size ]['unit'][ $sub_type ] ) && self::is_explicit_value( $props[ $screen_size ]['unit'][ $sub_type ] ) ) {
 			$current_unit = $props[ $screen_size ]['unit'][ $sub_type ];
 		}
 
 		if ( null === $current_unit ) {
 			$screen_size_position = $screen_size_position + 1;
 			while ( $screen_size_position < count( $screen_sizes ) ) {
-				if ( isset( $props[ $screen_sizes[ $screen_size_position ] ]['unit'] ) ) {
+				if ( isset( $props[ $screen_sizes[ $screen_size_position ] ]['unit'] ) && self::is_explicit_value( $props[ $screen_sizes[ $screen_size_position ] ]['unit'] ) ) {
 					$current_unit = $props[ $screen_sizes[ $screen_size_position ] ]['unit'];
-				} elseif ( isset( $props[ $screen_sizes[ $screen_size_position ] ]['unit'][ $sub_type ] ) ) {
+				} elseif ( isset( $props[ $screen_sizes[ $screen_size_position ] ]['unit'][ $sub_type ] ) && self::is_explicit_value( $props[ $screen_sizes[ $screen_size_position ] ]['unit'][ $sub_type ] ) ) {
 					$current_unit = $props[ $screen_sizes[ $screen_size_position ] ]['unit'][ $sub_type ];
 				}
 				if ( null !== $current_unit ) {
@@ -1867,20 +1986,26 @@ class Functions {
 		}
 
 		foreach ( $screen_sizes as $screen_size ) {
-			$current_value = $props[ $screen_size ][ $type ];
-			$css_value     = self::get_hierarchical_placeholder_value( $props, $screen_size, $current_value, self::to_dashes( $type ), $sub_type, $css_var );
+			$current_value = $props[ $screen_size ][ $type ] ?? '';
+
+			// Tablet and mobile only emit explicit overrides; desktop is the base layer.
+			if ( 'desktop' !== $screen_size && ! self::is_explicit_value( $current_value ) ) {
+				continue;
+			}
+
+			$css_value = self::get_hierarchical_placeholder_value( $props, $screen_size, $current_value, self::to_dashes( $type ), $sub_type, $css_var );
 
 			// Start getting the unit.
 			$css_unit = self::get_unit_from_parent( $props, $screen_size, $sub_type, '' );
 
-			// Add to CSS Helper.
-			if ( ( '' === $css_value || '0' === $css_value ) ) {
+			// Add to CSS Helper. Zero is a real value.
+			if ( ! self::is_explicit_value( $css_value ) ) {
 				continue;
 			}
 			// Build CSS.
 			$css_to_return = sprintf(
 				'%s: %s%s;',
-				$css_var ?? $css_property,
+				$css_var ? $css_var : $css_property,
 				$css_value,
 				$css_unit
 			);
@@ -1899,10 +2024,13 @@ class Functions {
 	public static function add_css_property( $css_helper, $css_property, $css_value, $css_var = '' ) {
 		// Special case for content.
 		if ( 'content' === $css_property ) {
-			$css_helper->add_css( sprintf( '%s: "%s";', $css_var ?? $css_property, $css_value ) );
+			$css_helper->add_css( sprintf( '%s: "%s";', $css_var ? $css_var : $css_property, $css_value ) );
 			return;
 		}
-		$css_helper->add_css( sprintf( '%s: %s;', $css_var ?? $css_property, $css_value ) );
+		if ( ! self::is_explicit_value( $css_value ) && 0 !== $css_value && '0' !== $css_value ) {
+			return;
+		}
+		$css_helper->add_css( sprintf( '%s: %s;', $css_var ? $css_var : $css_property, $css_value ) );
 	}
 
 	/**
@@ -2007,63 +2135,41 @@ class Functions {
 		$screen_sizes = self::get_screen_sizes();
 
 		foreach ( $screen_sizes as $screen_size ) {
-			// Check unit sync.
-			if ( 'desktop' === $screen_size ) {
-				if ( $dimensions[ $screen_size ]['unitSync'] ) {
-					$css = sprintf(
-						'%s: %s;',
-						$css_var ?? $dimension_type,
-						self::build_shorthand_css( $dimensions[ $screen_size ]['top'], $dimensions[ $screen_size ]['top'], $dimensions[ $screen_size ]['top'], $dimensions[ $screen_size ]['top'], $dimensions[ $screen_size ]['topUnit'] )
-					);
-					$css_helper->add_css( $css, $screen_size );
-					continue;
-				} else {
-					$css = sprintf(
-						'%s: %s;',
-						$css_var ?? $dimension_type,
-						self::build_shorthand_css_units(
-							$dimensions[ $screen_size ]['top'],
-							$dimensions[ $screen_size ]['topUnit'],
-							$dimensions[ $screen_size ]['right'],
-							$dimensions[ $screen_size ]['rightUnit'],
-							$dimensions[ $screen_size ]['bottom'],
-							$dimensions[ $screen_size ]['bottomUnit'],
-							$dimensions[ $screen_size ]['left'],
-							$dimensions[ $screen_size ]['leftUnit']
-						)
-					);
-					$css_helper->add_css( $css, $screen_size );
-				}
-			} elseif ( 'tablet' === $screen_size || 'mobile' === $screen_size ) {
-				if ( true === self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['unitSync'], $dimension_type, 'unitSync' ) ) {
-					$top_value = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['top'], 'top' );
-					$top_unit  = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['topUnit'], 'topUnit' );
-
-					// Build CSS.
-					$css = sprintf(
-						'%s: %s;',
-						$css_var ?? $dimension_type,
-						self::build_shorthand_css( $top_value, $top_value, $top_value, $top_value, $top_unit )
-					);
-					$css_helper->add_css( $css, $screen_size );
-				} else {
-					$top         = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['top'], $dimension_type, 'top' );
-					$top_unit    = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['topUnit'], $dimension_type, 'topUnit' );
-					$right       = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['right'], $dimension_type, 'right' );
-					$right_unit  = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['rightUnit'], $dimension_type, 'rightUnit' );
-					$bottom      = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['bottom'], $dimension_type, 'bottom' );
-					$bottom_unit = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['bottomUnit'], $dimension_type, 'bottomUnit' );
-					$left        = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['left'], $dimension_type, 'left' );
-					$left_unit   = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['leftUnit'], $dimension_type, 'leftUnit' );
-
-					$css = sprintf(
-						'%s: %s;',
-						$css_var ?? $dimension_type,
-						self::build_shorthand_css_units( $top, $top_unit, $right, $right_unit, $bottom, $bottom_unit, $left, $left_unit )
-					);
-					$css_helper->add_css( $css, $screen_size );
-				}
+			if ( ! self::has_explicit_dimension_override( $dimensions, $screen_size ) ) {
+				continue;
 			}
+
+			$unit_sync = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['unitSync'] ?? '', $dimension_type, 'unitSync' );
+			$property  = $css_var ? $css_var : $dimension_type;
+
+			if ( true === $unit_sync || 'true' === $unit_sync || 1 === $unit_sync || '1' === $unit_sync ) {
+				$top_value = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['top'] ?? '', 'top' );
+				$top_unit  = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['topUnit'] ?? '', 'topUnit' );
+				$shorthand = self::build_shorthand_css( $top_value, $top_value, $top_value, $top_value, $top_unit );
+			} else {
+				$top         = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['top'] ?? '', 'top' );
+				$top_unit    = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['topUnit'] ?? '', 'topUnit' );
+				$right       = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['right'] ?? '', 'right' );
+				$right_unit  = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['rightUnit'] ?? '', 'rightUnit' );
+				$bottom      = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['bottom'] ?? '', 'bottom' );
+				$bottom_unit = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['bottomUnit'] ?? '', 'bottomUnit' );
+				$left        = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['left'] ?? '', 'left' );
+				$left_unit   = self::get_hierarchical_placeholder_value( $dimensions, $screen_size, $dimensions[ $screen_size ]['leftUnit'] ?? '', 'leftUnit' );
+				$shorthand   = self::build_shorthand_css_units( $top, $top_unit, $right, $right_unit, $bottom, $bottom_unit, $left, $left_unit );
+			}
+
+			if ( ! self::is_explicit_value( $shorthand ) ) {
+				continue;
+			}
+
+			$css_helper->add_css(
+				sprintf(
+					'%s: %s;',
+					$property,
+					$shorthand
+				),
+				$screen_size
+			);
 		}
 	}
 
@@ -2085,13 +2191,17 @@ class Functions {
 		);
 
 		foreach ( $screen_sizes as $screen_size ) {
+			if ( ! self::has_explicit_border_override( $border, $screen_size ) ) {
+				continue;
+			}
+
 			// Check unit sync.
 			if ( 'desktop' === $screen_size ) {
 				if ( $border[ $screen_size ]['unitSync'] ) {
 					foreach ( $dimensions as $dimension ) {
 						$top_width        = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['width'], 'top', 'width' );
 						$top_unit         = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['unit'], 'top', 'unit' );
-						$top_color        = Functions::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['color'], 'top', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['opacity'] ?? 1, 'top', 'opacity' ) );
+						$top_color        = self::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['color'], 'top', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['opacity'] ?? 1, 'top', 'opacity' ) );
 						$top_border_style = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['borderStyle'], 'top', 'borderStyle' );
 						$css_helper->add_css(
 							sprintf(
@@ -2105,22 +2215,22 @@ class Functions {
 				} else {
 					$top_width        = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['width'], 'top', 'width' );
 					$top_unit         = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['unit'], 'top', 'unit' );
-					$top_color        = Functions::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['color'], 'top', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['opacity'] ?? 1, 'top', 'opacity' ) );
+					$top_color        = self::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['color'], 'top', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['opacity'] ?? 1, 'top', 'opacity' ) );
 					$top_border_style = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['borderStyle'], 'top', 'borderStyle' );
 
 					$right_width        = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['width'], 'right', 'width' );
 					$right_unit         = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['unit'], 'right', 'unit' );
-					$right_color        = Functions::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['color'], 'right', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['opacity'] ?? 1, 'right', 'opacity' ) );
+					$right_color        = self::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['color'], 'right', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['opacity'] ?? 1, 'right', 'opacity' ) );
 					$right_border_style = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['borderStyle'], 'right', 'borderStyle' );
 
 					$bottom_width        = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['width'], 'bottom', 'width' );
 					$bottom_unit         = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['unit'], 'bottom', 'unit' );
-					$bottom_color        = Functions::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['color'], 'bottom', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['opacity'] ?? 1, 'bottom', 'opacity' ) );
+					$bottom_color        = self::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['color'], 'bottom', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['opacity'] ?? 1, 'bottom', 'opacity' ) );
 					$bottom_border_style = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['borderStyle'], 'bottom', 'borderStyle' );
 
 					$left_width        = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['width'], 'left', 'width' );
 					$left_unit         = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['unit'], 'left', 'unit' );
-					$left_color        = Functions::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['color'], 'left', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['opacity'] ?? 1, 'left', 'opacity' ) );
+					$left_color        = self::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['color'], 'left', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['opacity'] ?? 1, 'left', 'opacity' ) );
 					$left_border_style = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['borderStyle'], 'left', 'borderStyle' );
 
 					$css_helper->add_css(
@@ -2161,7 +2271,7 @@ class Functions {
 					foreach ( $dimensions as $dimension ) {
 						$top_width        = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['width'], 'top', 'width' );
 						$top_unit         = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['unit'], 'top', 'unit' );
-						$top_color        = Functions::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['color'], 'top', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['opacity'] ?? 1, 'top', 'opacity' ) );
+						$top_color        = self::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['color'], 'top', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['opacity'] ?? 1, 'top', 'opacity' ) );
 						$top_border_style = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['borderStyle'], 'top', 'borderStyle' );
 						$css_helper->add_css(
 							sprintf(
@@ -2175,22 +2285,22 @@ class Functions {
 				} else {
 					$top_width        = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['width'], 'top', 'width' );
 					$top_unit         = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['unit'], 'top', 'unit' );
-					$top_color        = Functions::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['color'], 'top', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['opacity'] ?? 1, 'top', 'opacity' ) );
+					$top_color        = self::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['color'], 'top', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['opacity'] ?? 1, 'top', 'opacity' ) );
 					$top_border_style = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['top']['borderStyle'], 'top', 'borderStyle' );
 
 					$right_width        = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['width'], 'right', 'width' );
 					$right_unit         = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['unit'], 'right', 'unit' );
-					$right_color        = Functions::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['color'], 'right', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['opacity'] ?? 1, 'right', 'opacity' ) );
+					$right_color        = self::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['color'], 'right', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['opacity'] ?? 1, 'right', 'opacity' ) );
 					$right_border_style = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['right']['borderStyle'], 'right', 'borderStyle' );
 
 					$bottom_width        = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['width'], 'bottom', 'width' );
 					$bottom_unit         = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['unit'], 'bottom', 'unit' );
-					$bottom_color        = Functions::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['color'], 'bottom', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['opacity'] ?? 1, 'bottom', 'opacity' ) );
+					$bottom_color        = self::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['color'], 'bottom', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['opacity'] ?? 1, 'bottom', 'opacity' ) );
 					$bottom_border_style = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['bottom']['borderStyle'], 'bottom', 'borderStyle' );
 
 					$left_width        = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['width'], 'left', 'width' );
 					$left_unit         = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['unit'], 'left', 'unit' );
-					$left_color        = Functions::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['color'], 'left', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['opacity'] ?? 1, 'left', 'opacity' ) );
+					$left_color        = self::hex_to_rgba( self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['color'], 'left', 'color' ), self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['opacity'] ?? 1, 'left', 'opacity' ) );
 					$left_border_style = self::get_hierarchical_placeholder_value( $border, $screen_size, $border[ $screen_size ]['left']['borderStyle'], 'left', 'borderStyle' );
 
 					$css_helper->add_css(
@@ -2240,23 +2350,38 @@ class Functions {
 		$screen_sizes = self::get_screen_sizes();
 
 		$font_family_keys = array(
-			'fontFamily'    => 'font-family',
-			'fontSize'      => 'font-size',
-			'fontWeight'    => 'font-weight',
-			'lineHeight'    => 'line-height',
-			'textTransform' => 'text-transform',
-			'letterSpacing' => 'letter-spacing',
+			'fontFamily'    => '--photo-block-caption-font-family',
+			'fontSize'      => '--photo-block-caption-font-size',
+			'fontWeight'    => '--photo-block-caption-font-weight',
+			'lineHeight'    => '--photo-block-caption-line-height',
+			'textTransform' => '--photo-block-caption-text-transform',
+			'letterSpacing' => '--photo-block-caption-letter-spacing',
 		);
 
 		foreach ( $screen_sizes as $screen_size ) {
 			foreach ( $font_family_keys as $key => $value ) {
-				$default_value      = ( isset( $typography[ $screen_size ][ $key ] ) && ! empty( $typography[ $screen_size ][ $key ] ) ) ? $typography[ $screen_size ][ $key ] : $typography['desktop'][ $key ] ?? '';
-				$hierarchical_value = self::get_hierarchical_placeholder_value( $typography, $screen_size, $default_value, $key );
-				$hierarchical_unit  = '';
-				if ( isset( $typography[ $screen_size ][ $key . 'Unit' ] ) ) {
-					$hierarchical_unit .= self::get_hierarchical_placeholder_value( $typography, $screen_size, $typography[ $screen_size ][ $key . 'Unit' ], $key . 'Unit' );
+				$current_value = $typography[ $screen_size ][ $key ] ?? '';
+				if ( 'fontFamily' === $key ) {
+					$font_family_slug = self::get_hierarchical_placeholder_value(
+						$typography,
+						$screen_size,
+						$typography[ $screen_size ]['fontFamilySlug'] ?? '',
+						'fontFamilySlug'
+					);
+					if ( 'custom' === $font_family_slug ) {
+						continue;
+					}
 				}
-				if ( ! empty( $hierarchical_value ) ) {
+				if ( 'desktop' !== $screen_size && ! self::is_explicit_value( $current_value ) ) {
+					continue;
+				}
+
+				$hierarchical_value = self::get_hierarchical_placeholder_value( $typography, $screen_size, $current_value, $key );
+				$hierarchical_unit  = '';
+				if ( isset( $typography[ $screen_size ][ $key . 'Unit' ] ) || 'desktop' === $screen_size ) {
+					$hierarchical_unit .= self::get_hierarchical_placeholder_value( $typography, $screen_size, $typography[ $screen_size ][ $key . 'Unit' ] ?? '', $key . 'Unit' );
+				}
+				if ( self::is_explicit_value( $hierarchical_value ) ) {
 					$css = sprintf(
 						'%s: %s;',
 						$value,
@@ -2279,10 +2404,15 @@ class Functions {
 		$screen_sizes = self::get_screen_sizes();
 
 		foreach ( $screen_sizes as $screen_size ) {
-			$font_size = self::get_hierarchical_placeholder_value( $font_size_array, $screen_size, $font_size_array[ $screen_size ]['value'], 'value' );
-			$unit      = self::get_hierarchical_placeholder_value( $font_size_array, $screen_size, $font_size_array[ $screen_size ]['unit'], 'unit' );
+			$current_value = $font_size_array[ $screen_size ]['value'] ?? '';
+			if ( 'desktop' !== $screen_size && ! self::is_explicit_value( $current_value ) ) {
+				continue;
+			}
 
-			if ( ! empty( $font_size ) ) {
+			$font_size = self::get_hierarchical_placeholder_value( $font_size_array, $screen_size, $current_value, 'value' );
+			$unit      = self::get_hierarchical_placeholder_value( $font_size_array, $screen_size, $font_size_array[ $screen_size ]['unit'] ?? '', 'unit' );
+
+			if ( self::is_explicit_value( $font_size ) ) {
 				$css = sprintf(
 					'%s: %s;',
 					$css_property,
@@ -2310,56 +2440,38 @@ class Functions {
 			$current_value = '';
 		}
 
-		// Adjust current value for margin, padding, and border.
-		if ( 'unitSync' === $sub_type ) {
-			switch ( $type ) {
-				case 'margin':
-				case 'padding':
-					if ( ( 'mobile' === $screen_size || 'tablet' === $screen_size ) && true === $current_value ) {
-						// Check to see if units are blank.
-						if ( '' === $props[ $screen_size ]['top'] ) {
-							$current_value = false;
-						}
-					}
+		// Empty tablet/mobile sides should inherit unitSync with the dimension values.
+		if ( 'unitSync' === $sub_type && in_array( $type, array( 'margin', 'padding', 'border-radius' ), true ) ) {
+			$top_value = $props[ $screen_size ]['top'] ?? '';
+			if ( ( 'mobile' === $screen_size || 'tablet' === $screen_size ) && true === $current_value && ! self::is_explicit_value( $top_value ) ) {
+				$current_value = '';
 			}
 		}
 
-		// Check mobile screen size.
-		if ( 'mobile' === $screen_size && '' === $current_value ) {
-			if ( ! empty( $sub_type ) && isset( $props['tablet'][ $type ][ $sub_type ] ) && $props['tablet'][ $type ][ $sub_type ] ) {
-				return $props['tablet'][ $type ][ $sub_type ];
-			} elseif ( ! empty( $sub_type ) && isset( $props['desktop'][ $type ][ $sub_type ] ) && '' !== $props['desktop'][ $type ][ $sub_type ] ) {
-				// Check desktop.
-				return $props['desktop'][ $type ][ $sub_type ];
-			} elseif ( ! empty( $sub_type ) && isset( $props['tablet'][ $type ] ) && '' !== $props['tablet'][ $type ] ) {
-				return $props['tablet'][ $type ];
-			} elseif ( empty( $sub_type ) && isset( $props['desktop'][ $type ] ) && '' !== $props['desktop'][ $type ] ) {
-				return $props['desktop'][ $type ];
-			} elseif ( ! empty( $sub_type ) && isset( $props['tablet'][ $sub_type ] ) && '' !== $props['tablet'][ $sub_type ] ) {
-				return $props['tablet'][ $sub_type ];
-			} elseif ( ! empty( $sub_type ) && isset( $props['desktop'][ $sub_type ] ) && '' !== $props['desktop'][ $sub_type ] ) {
-				return $props['desktop'][ $sub_type ];
-			}
-		}
-
-		// Get the tablet screen size properties.
-		if ( 'tablet' === $screen_size && '' === $current_value ) {
-			// Check desktop.
-			if ( ! empty( $sub_type ) && isset( $props['desktop'][ $type ][ $sub_type ] ) && '' !== $props['desktop'][ $type ][ $sub_type ] ) {
-				return $props['desktop'][ $type ][ $sub_type ];
-			} elseif ( empty( $sub_type ) && isset( $props['desktop'][ $type ] ) && '' !== $props['desktop'][ $type ] ) {
-				return $props['desktop'][ $type ];
-			} elseif ( ! empty( $sub_type ) && isset( $props['desktop'][ $sub_type ] ) && '' !== $props['desktop'][ $sub_type ] ) {
-				return $props['desktop'][ $sub_type ];
-			}
-		}
-
-		// Get fallback value if no matches by this point.
-		if ( ! empty( $current_value ) ) {
+		if ( self::is_explicit_value( $current_value ) ) {
 			return $current_value;
 		}
 
-		// Nothing found, return empty value.
+		$chain = array();
+		if ( 'mobile' === $screen_size ) {
+			$chain = array( 'tablet', 'desktop' );
+		} elseif ( 'tablet' === $screen_size ) {
+			$chain = array( 'desktop' );
+		}
+
+		foreach ( $chain as $device ) {
+			$device_value = self::get_responsive_device_value( $props, $device, $type, $sub_type );
+			if ( 'unitSync' === $sub_type && in_array( $type, array( 'margin', 'padding', 'border-radius' ), true ) ) {
+				$device_top = $props[ $device ]['top'] ?? '';
+				if ( true === $device_value && ! self::is_explicit_value( $device_top ) && 'desktop' !== $device ) {
+					continue;
+				}
+			}
+			if ( self::is_explicit_value( $device_value ) ) {
+				return $device_value;
+			}
+		}
+
 		return '';
 	}
 
@@ -2377,23 +2489,32 @@ class Functions {
 			return;
 		}
 
-		// Loop through each device type.
-		foreach ( $aspect_ratio as $device => $ratio ) {
-			// Skip if no ratio is set for this device.
-			if ( empty( $ratio ) ) {
+		foreach ( self::get_screen_sizes() as $device ) {
+			$current_ratio = $aspect_ratio[ $device ] ?? '';
+			if ( 'desktop' !== $device && ! self::is_explicit_value( $current_ratio ) ) {
 				continue;
 			}
 
-			// Validate the aspect ratio format (e.g., "16:9" or "16/9").
+			$ratio = $current_ratio;
+			if ( ! self::is_explicit_value( $ratio ) ) {
+				if ( 'mobile' === $device && self::is_explicit_value( $aspect_ratio['tablet'] ?? '' ) ) {
+					$ratio = $aspect_ratio['tablet'];
+				} else {
+					$ratio = $aspect_ratio['desktop'] ?? '';
+				}
+			}
+
+			if ( ! self::is_explicit_value( $ratio ) ) {
+				continue;
+			}
+
 			if ( ! preg_match( '/^(?:(?:(\d+)\s?(?:\/|:)\s?(\d+))|unset|\s*)$/', $ratio ) ) {
 				continue;
 			}
 
-			// Convert ratio to CSS format (e.g., "16/9" -> "16 / 9").
 			$css_ratio = str_replace( ':', ' / ', $ratio );
 			$css_ratio = str_replace( '/', ' / ', $css_ratio );
 
-			// Add the CSS property for this device.
 			$css_helper->add_css(
 				sprintf(
 					'%s: %s;',
