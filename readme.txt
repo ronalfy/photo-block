@@ -1,9 +1,9 @@
 === Photo Block - A Modern Image Block With Lightbox and Caption Support ===
 Contributors: ronalfy
 Tags: image block, image lightbox, captions, images, responsive image
-Requires at least: 6.9
-Tested up to: 7.1
-Stable tag: 1.8.0
+Requires at least: 7.2
+Tested up to: 7.2
+Stable tag: 1.9.0
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -220,6 +220,19 @@ Please report security bugs found in the source code of the undefined plugin thr
 
 == Changelog ==
 
+= 1.9.0 =
+* Released 2026-12-18
+* Compatibility: Requires WordPress 7.2. Editor control sizes, typography fields, and responsive device buttons updated for WordPress 7.2.
+* New feature: Optional Image Caption field in Photo Settings. The caption saves to the media attachment, and Add Caption to Block copies it onto the photo.
+* Bug fix: Global styles apply more reliably in the editor and on the frontend, including overlay gradients, custom fonts, and caption CSS.
+* Bug fix: Replacing or swapping an image no longer conflicts with an applied global style.
+* Bug fix: Duplicate background colors and gradients in global style previews.
+
+= 1.8.0 =
+* Released 2026-10-27
+* Removed ScreenshotOne integration.
+* Compatibility: Required WordPress 6.9 and PHP 8.0. Tested up to WordPress 7.1.
+
 = 1.7.1 =
 * Released 2025-12-21
 * Bug fix: Fixing ScreenshotOne API return result.
@@ -352,5 +365,5 @@ Please report security bugs found in the source code of the undefined plugin thr
 
 == Upgrade Notice ==
 
-= 1.7.1 =
-Fix ScreenshotOne usage stats. Allow new option for pasting / dropping images directly.
+= 1.9.0 =
+Requires WordPress 7.2. Adds a sidebar image caption field and improves global styles.
