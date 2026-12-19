@@ -250,10 +250,6 @@
 			"type": "boolean",
 			"default": false
 		},
-		"cssGramFilter": {
-			"type": "string",
-			"default": "none"
-		},
 		"aspectRatio": {
 			"type": "string",
 			"default": "original"
@@ -692,6 +688,6 @@
 		}
 	},
 	"editorScript": ["dlx-photo-block-editor"],
-	"editorStyle": ["dlx-photo-block-editor-css", "dlx-css-gram"],
+	"editorStyle": ["dlx-photo-block-editor-css"],
 	"style": ["dlx-photo-block-frontend-and-editor"]
 }

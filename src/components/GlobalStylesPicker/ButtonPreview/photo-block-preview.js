@@ -1,41 +1,32 @@
-
 import classnames from 'classnames';
 import { useSelect } from '@wordpress/data';
+import { useLayoutEffect, useRef, useState } from '@wordpress/element';
 import getStyles from '../../../blocks/photo-block/block-styles';
 import getCaptionStyles from '../../../blocks/photo-caption-block/block-styles';
 import { blockStore } from '../../../store';
 import CaptionBlockPreview from './caption-block-preview';
 import globalStylesStore from '../../../store/global-styles';
+import { getPreviewShadowPadding } from './previewShadowPadding';
+
+const PREVIEW_MAX_WIDTH = 180;
+const PREVIEW_MAX_HEIGHT = 220;
+const PREVIEW_FALLBACK_WIDTH = 240;
+
+/**
+ * Whether the style sets an explicit desktop image width.
+ *
+ * @param {Object} photoAttributes Photo block attributes.
+ * @return {boolean} True when a desktop width is set.
+ */
+const hasExplicitDesktopWidth = ( photoAttributes ) => {
+	const width = photoAttributes?.containerWidth?.desktop?.width;
+	return '' !== width && undefined !== width && null !== width;
+};
 
 const PhotoBlockPreview = ( { globalStyle, photoAttributes, captionAttributes, uniqueId } ) => {
-	if ( 'undefined' === typeof photoAttributes ) {
-		return null;
-	}
-	let styles = getStyles( photoAttributes, 'desktop', 'photo-block-preview' );
-	styles += getCaptionStyles( captionAttributes, 'desktop', 'photo-block-preview' );
-	styles += `
-		.photo-block-preview .dlx-photo-block__screen-edit-image-wrapper {
-			padding: 16px;
-		}
-		.photo-block-preview .dlx-photo-block__screen-edit-image-inner {
-			min-width: 250px;
-			max-width: 250px;
-			max-height: 250px;
-		}
-		.photo-block-preview .dlx-photo-block__image-wrapper {
-			min-width: 250px;
-			max-width: 250px;
-			max-height: 250px;
-		}
-	`;
-	const {
-		cssGramFilter,
-		photoDropShadow,
-	} = photoAttributes;
-
-	const {
-		captionPosition,
-	} = captionAttributes;
+	const previewRef = useRef( null );
+	const [ previewScale, setPreviewScale ] = useState( 1 );
+	const [ previewSize, setPreviewSize ] = useState( { width: 0, height: 0 } );
 
 	const {
 		imageData,
@@ -55,6 +46,61 @@ const PhotoBlockPreview = ( { globalStyle, photoAttributes, captionAttributes, u
 		};
 	} );
 
+	useLayoutEffect( () => {
+		const node = previewRef.current;
+		if ( ! node ) {
+			return undefined;
+		}
+
+		const updateScale = () => {
+			const width = node.offsetWidth;
+			const height = node.offsetHeight;
+			if ( ! width || ! height ) {
+				return;
+			}
+
+			const nextScale = Math.min( 1, PREVIEW_MAX_WIDTH / width, PREVIEW_MAX_HEIGHT / height );
+			setPreviewScale( nextScale );
+			setPreviewSize( {
+				width: Math.ceil( width * nextScale ),
+				height: Math.ceil( height * nextScale ),
+			} );
+		};
+
+		updateScale();
+
+		const images = Array.from( node.querySelectorAll( 'img' ) );
+		images.forEach( ( img ) => {
+			if ( ! img.complete ) {
+				img.addEventListener( 'load', updateScale );
+			}
+		} );
+
+		let observer;
+		if ( typeof ResizeObserver !== 'undefined' ) {
+			observer = new ResizeObserver( updateScale );
+			observer.observe( node );
+		}
+
+		return () => {
+			images.forEach( ( img ) => img.removeEventListener( 'load', updateScale ) );
+			observer?.disconnect();
+		};
+	}, [ photoAttributes, captionAttributes, imageData, globalStyle ] );
+
+	if ( 'undefined' === typeof photoAttributes ) {
+		return null;
+	}
+	let styles = getStyles( photoAttributes, 'desktop', 'photo-block-preview' );
+	styles += getCaptionStyles( captionAttributes, 'desktop', 'photo-block-preview' );
+	const {
+		photoDropShadow,
+	} = photoAttributes;
+
+	const {
+		captionPosition,
+	} = captionAttributes;
+
 	/**
 	 * Return an image URL. If in data mode, use a placeholder image.
 	 *
@@ -71,22 +117,15 @@ const PhotoBlockPreview = ( { globalStyle, photoAttributes, captionAttributes, u
 
 	const classes = classnames( 'photo-block-preview dlx-photo-block', {
 		'dlx-has-drop-shadow': photoDropShadow.enabled,
+		'has-explicit-width': hasExplicitDesktopWidth( photoAttributes ),
 	} );
+	const shadowPadding = getPreviewShadowPadding( photoDropShadow, previewScale );
 
 	const photoImg = (
 		<img
 			src={ getImageUrl() }
-			className={ classnames(
-				`photo-block-${ cssGramFilter } dlx-photo-block__image`,
-				{
-					'has-css-gram': cssGramFilter !== 'none',
-				}
-			) }
+			className="dlx-photo-block__image"
 			alt=""
-			style={ {
-				maxWidth: `100%`,
-				height: 'auto',
-			} }
 			width={ imageData.width }
 			height={ imageData.height }
 		/>
@@ -95,58 +134,69 @@ const PhotoBlockPreview = ( { globalStyle, photoAttributes, captionAttributes, u
 	return (
 		<>
 			<style>{ styles }</style>
-			<div className={ classes } id="photo-block-preview">
-				<figure className={ `dlx-photo-block__screen-edit-image-wrapper dlx-photo-block__figure ${ globalStyleCSSClassName }` }>
-					{ 'top' === captionPosition && (
-						<div
-							className="dlx-photo-block__screen-edit-caption dlx-photo-block__caption"
-						>
-							<CaptionBlockPreview
-								photoAttributes={ photoAttributes }
-								captionAttributes={ captionAttributes }
-								uniqueId={ 'photo-block-preview' }
-							/>
+			<div
+				className="photo-block-preview-scale"
+				style={ {
+					...( previewSize.width
+						? {
+							width: previewSize.width,
+							height: previewSize.height,
+						}
+						: {} ),
+					...shadowPadding,
+				} }
+			>
+				<div
+					ref={ previewRef }
+					className={ classes }
+					id="photo-block-preview"
+					style={ {
+						transform: `scale(${ previewScale })`,
+						transformOrigin: 'top left',
+						maxWidth: hasExplicitDesktopWidth( photoAttributes ) ? undefined : PREVIEW_FALLBACK_WIDTH,
+					} }
+				>
+					<figure className={ `dlx-photo-block__screen-edit-image-wrapper dlx-photo-block__figure ${ globalStyleCSSClassName }` }>
+						{ 'top' === captionPosition && (
+							<div
+								className="dlx-photo-block__screen-edit-caption dlx-photo-block__caption"
+							>
+								<CaptionBlockPreview
+									photoAttributes={ photoAttributes }
+									captionAttributes={ captionAttributes }
+									uniqueId={ 'photo-block-preview' }
+								/>
+							</div>
+						) }
+						<div className="dlx-photo-block__screen-edit-image dlx-photo-block__image-wrapper">
+							<div className="dlx-photo-block__screen-edit-image-inner">
+								{ photoImg }
+								{ 'overlay' === captionPosition && (
+									<div
+										className="dlx-photo-block__screen-edit-caption dlx-photo-block__caption dlx-photo-block__caption--has-overlay"
+									>
+										<CaptionBlockPreview
+											photoAttributes={ photoAttributes }
+											captionAttributes={ captionAttributes }
+											uniqueId={ 'photo-block-preview' }
+										/>
+									</div>
+								) }
+							</div>
 						</div>
-					) }
-					{ 'top' === captionPosition && (
-						<div
-							className="dlx-photo-block__screen-edit-caption dlx-photo-block__caption"
-						>
-							<CaptionBlockPreview
-								photoAttributes={ photoAttributes }
-								captionAttributes={ captionAttributes }
-								uniqueId={ 'photo-block-preview' }
-							/>
-						</div>
-					) }
-					<div className="dlx-photo-block__screen-edit-image dlx-photo-block__image-wrapper">
-						<div className="dlx-photo-block__screen-edit-image-inner">
-							{ photoImg }
-							{ 'overlay' === captionPosition && (
-								<div
-									className="dlx-photo-block__screen-edit-caption dlx-photo-block__caption dlx-photo-block__caption--has-overlay"
-								>
-									<CaptionBlockPreview
-										photoAttributes={ photoAttributes }
-										captionAttributes={ captionAttributes }
-										uniqueId={ 'photo-block-preview' }
-									/>
-								</div>
-							) }
-						</div>
-					</div>
-					{ 'bottom' === captionPosition && (
-						<div
-							className="dlx-photo-block__screen-edit-caption dlx-photo-block__caption"
-						>
-							<CaptionBlockPreview
-								photoAttributes={ photoAttributes }
-								captionAttributes={ captionAttributes }
-								uniqueId={ 'photo-block-preview' }
-							/>
-						</div>
-					) }
-				</figure>
+						{ 'bottom' === captionPosition && (
+							<div
+								className="dlx-photo-block__screen-edit-caption dlx-photo-block__caption"
+							>
+								<CaptionBlockPreview
+									photoAttributes={ photoAttributes }
+									captionAttributes={ captionAttributes }
+									uniqueId={ 'photo-block-preview' }
+								/>
+							</div>
+						) }
+					</figure>
+				</div>
 			</div>
 		</>
 	);

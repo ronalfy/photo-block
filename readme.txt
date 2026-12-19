@@ -39,8 +39,6 @@ Fine-tune image width, height, and object-fit for a consistent layout. Set an as
  Add expressive, multi-line captions or display them as overlays with hover effects. Position captions at the top, bottom, or center, and mix typography blocks for creative layouts.
 * **Built-In Lightbox**
  Enable a responsive lightbox with just a few clicks by opening link settings. Viewers can expand and browse larger versions of your images without leaving the page.
-* **CSS Gram Filters**
- Quickly style your images with 26 built-in CSS Gram filters. Adjust warmth, contrast, or add vintage flair directly in the editor without having to use photo editing software.
 * **Drop Shadow Support**
  Add depth with customizable drop shadows. A subtle toggle turns flat images into elegant, layered visuals.
 * **Global Style Presets**
@@ -81,7 +79,6 @@ Photo Block adapts to virtually any WordPress design scenario, offering both cre
 * **Sizing Options**: Adjustable width, max width, height, max height, and object-fit per device.
 * **Caption System**: Multi-line, block-based, and overlay caption styles.
 * **Lightbox**: Optional responsive lightbox with custom caption support.
-* **Filters**: CSS Gram effects (26 available presets).
 * **Shadows**: Toggle drop shadows for visual depth and 3D-looking images.
 * **Global Styles**: Save and reuse configurations site-wide.
 * **Query Loop Ready**: Works as a featured image block source.
@@ -98,11 +95,10 @@ To assist or help this plugin financially, <a href="https://github.com/sponsors/
 ## Libraries and Credits
 
 1. <a href="https://pqina.nl/filepond/">Filepond<a> - React Image uploader.
-2. <a href="https://una.github.io/CSSgram/">CSSgram</a> - CSS Image Effects.
-3. <a href="https://lucide.dev/icons">Lucide</a> - React Icon Library.
-4. <a href="https://www.npmjs.com/package/react-image-crop">React Image Crop</a> - React Image Cropper.
-5. <a href="https://react-hook-form.com/">React Hook Form</a> - React Forms.
-6. <a href="https://fancyapps.com/">Fancybox</a> - Lightbox Library.
+2. <a href="https://lucide.dev/icons">Lucide</a> - React Icon Library.
+3. <a href="https://www.npmjs.com/package/react-image-crop">React Image Crop</a> - React Image Cropper.
+4. <a href="https://react-hook-form.com/">React Hook Form</a> - React Forms.
+5. <a href="https://fancyapps.com/">Fancybox</a> - Lightbox Library.
 
 == Installation ==
 
@@ -112,7 +108,7 @@ To assist or help this plugin financially, <a href="https://github.com/sponsors/
 4. Add a Photo Block in your post or page.
 5. Upload an image or paste an image URL.
 6. Crop and adjust using the custom ratio cropper.
-7. Configure styling: margins, borders, shadows, or filters.
+7. Configure styling: margins, borders, and shadows.
 8. Add a caption: standard or overlay mode.
 9. Save as a Global Style to reuse later.
 10. Enable Lightbox for interactive viewing.
@@ -154,9 +150,6 @@ Yes. Captions can be standard, multi-line, or overlayed on the image with option
 = Does Photo Block include a lightbox? =
 
 Yes. The block has an integrated lightbox option that displays images in a responsive popup. The lightbox supports captions, and even custom captions.
-= Are CSS filters supported? =
-
-Yes. You can choose from 26 CSS Gram filter presets directly in the editor.
 
 = Can I control margins and spacing? =
 
@@ -206,12 +199,12 @@ Please report security bugs found in the source code of the undefined plugin thr
 == Screenshots ==
 1. Example image, showcasing an overlay multi-line caption, padding, and dropshadow.
 2. Example image within content, showcasing a bottom caption and dropshadow.
-3. Exaxmple image with overlay caption, CSS Gram filter, and dropshadow.
+3. Example image with overlay caption and dropshadow.
 4. Upload using the drop-in uploader, Media Library, or by URL.
 5. Set the link source, linking to a URL, pop the image in a lightbox, or a custom URL.
 6. Global Styles allow you to save your design settings and easily apply them to other photo blocks.
 7. Adjust the image's opacity, add blur, and add a dropshadow.
-8. Use CSS Gram's image effects for quick filters for your photo.
+8. Style the image with opacity, blur, and drop shadow from the block inspector.
 9. Set dimensions, including padding, margin, border, and border radius. Adjust width/height, and set and edit global styles.
 10. Set the caption's position, having the caption on the top, bottom, or as an overlay.
 11. Set the caption's typography, background color, and text color.
@@ -219,6 +212,9 @@ Please report security bugs found in the source code of the undefined plugin thr
 13. An intuitive cropper allows you to crop by preset aspect ratio such as 16:9, or select a custom aspect ratio.
 
 == Changelog ==
+
+= 1.10.0 =
+* Removed CSS Gram image filters.
 
 = 1.9.0 =
 * Released 2026-12-18
@@ -228,6 +224,9 @@ Please report security bugs found in the source code of the undefined plugin thr
 * Bug fix: Replacing or swapping an image no longer conflicts with an applied global style.
 * Bug fix: Duplicate background colors and gradients in global style previews.
 * New feature: Custom Link accepts hash fragments and site-relative URLs, matching full URL support.
+* Bug fix: Caption alignment toolbar buttons are disabled while a global style is applied.
+* Bug fix: Advanced caption and photo options stay editable when a global style is applied, and are no longer saved or overridden by global styles.
+* Bug fix: Global style hover previews keep the style’s image shape and caption proportions.
 
 = 1.8.0 =
 * Released 2026-10-27

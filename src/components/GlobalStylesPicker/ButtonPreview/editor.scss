@@ -1,5 +1,24 @@
+.photo-block-preview-scale {
+	overflow: hidden;
+	padding: 8px;
+	box-sizing: content-box;
+}
+
 #photo-block-preview {
+	width: max-content;
+	transform-origin: top left;
+
 	.dlx-photo-block__screen-edit-image-wrapper {
-		display: block;
+		display: flex;
+		max-width: none;
+	}
+
+	&:not(.has-explicit-width) {
+
+		.dlx-photo-block__screen-edit-image-wrapper,
+		.dlx-photo-block__image-wrapper,
+		.dlx-photo-block__image-wrapper img {
+			max-width: 100%;
+		}
 	}
 }

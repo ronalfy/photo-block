@@ -172,36 +172,36 @@ class Global_Styles {
 			if ( 0 === strpos( $key, 'data' ) ) {
 				continue;
 			}
-			$photo_keys_to_ignore = array(
-				'uniqueId',
-				'screen',
-				'imageData',
-				'imageSize',
-				'imageSizeOverride',
-				'globalStyle',
-				'dataScreen',
-				'altText',
-				'htmlAnchor',
-				'photoMode',
-				'hideCaption',
-				'hideOnMobile',
-				'hideOnTablet',
-				'hideOnDesktop',
-				'lightboxGallerySlug',
-				'inQueryLoop',
-				'lightboxCaption',
-				'customLinkLightboxCaption',
-				'mediaLinkOverride',
-				'mediaLinkRel',
-				'mediaLinkAnchorId',
-				'mediaLinkUrl',
-				'mediaLinkClass',
-				'mediaLinkTitle',
-				'mediaLinkNewTab',
-				'dataMediaLinkRel',
-				'dataMediaLinkUrl',
-				'dataMediaLinkClass',
-				'dataMediaLinkNewTab',
+			$photo_keys_to_ignore = array_merge(
+				array(
+					'uniqueId',
+					'screen',
+					'imageData',
+					'imageSize',
+					'imageSizeOverride',
+					'globalStyle',
+					'dataScreen',
+					'altText',
+					'photoMode',
+					'hideCaption',
+					'lightboxGallerySlug',
+					'inQueryLoop',
+					'lightboxCaption',
+					'customLinkLightboxCaption',
+					'mediaLinkOverride',
+					'mediaLinkRel',
+					'mediaLinkAnchorId',
+					'mediaLinkUrl',
+					'mediaLinkClass',
+					'mediaLinkTitle',
+					'mediaLinkNewTab',
+					'dataMediaLinkRel',
+					'dataMediaLinkUrl',
+					'dataMediaLinkClass',
+					'dataMediaLinkNewTab',
+					'cssGramFilter',
+				),
+				Functions::get_photo_local_advanced_keys()
 			);
 			/**
 			 * Filter the photo keys to ignore when saving presets.
@@ -228,12 +228,12 @@ class Global_Styles {
 			if ( 0 === strpos( $key, 'data' ) ) {
 				continue;
 			}
-			$caption_keys_to_ignore = array(
-				'captionManual',
-				'uniqueId',
-				'hideOnMobile',
-				'hideOnTablet',
-				'hideOnDesktop',
+			$caption_keys_to_ignore = array_merge(
+				array(
+					'captionManual',
+					'uniqueId',
+				),
+				Functions::get_caption_local_advanced_keys()
 			);
 			/**
 			 * Filter the caption keys to ignore when saving presets.
@@ -356,33 +356,36 @@ class Global_Styles {
 			if ( 0 === strpos( $key, 'data' ) ) {
 				continue;
 			}
-			$photo_keys_to_ignore = array(
-				'uniqueId',
-				'screen',
-				'imageData',
-				'imageSize',
-				'imageSizeOverride',
-				'dataScreen',
-				'altText',
-				'htmlAnchor',
-				'globalStyle',
-				'inQueryLoop',
-				'photoMode',
-				'hideCaption',
-				'lightboxCaption',
-				'lightboxGallerySlug',
-				'customLinkLightboxCaption',
-				'mediaLinkOverride',
-				'mediaLinkRel',
-				'mediaLinkAnchorId',
-				'mediaLinkUrl',
-				'mediaLinkClass',
-				'mediaLinkTitle',
-				'mediaLinkNewTab',
-				'dataMediaLinkRel',
-				'dataMediaLinkUrl',
-				'dataMediaLinkClass',
-				'dataMediaLinkNewTab',
+			$photo_keys_to_ignore = array_merge(
+				array(
+					'uniqueId',
+					'screen',
+					'imageData',
+					'imageSize',
+					'imageSizeOverride',
+					'dataScreen',
+					'altText',
+					'globalStyle',
+					'inQueryLoop',
+					'photoMode',
+					'hideCaption',
+					'lightboxCaption',
+					'lightboxGallerySlug',
+					'customLinkLightboxCaption',
+					'mediaLinkOverride',
+					'mediaLinkRel',
+					'mediaLinkAnchorId',
+					'mediaLinkUrl',
+					'mediaLinkClass',
+					'mediaLinkTitle',
+					'mediaLinkNewTab',
+					'dataMediaLinkRel',
+					'dataMediaLinkUrl',
+					'dataMediaLinkClass',
+					'dataMediaLinkNewTab',
+					'cssGramFilter',
+				),
+				Functions::get_photo_local_advanced_keys()
 			);
 			/**
 			 * Filter the photo keys to ignore when saving presets.
@@ -409,10 +412,13 @@ class Global_Styles {
 			if ( 0 === strpos( $key, 'data' ) ) {
 				continue;
 			}
-			$caption_keys_to_ignore = array(
-				'captionManual',
-				'uniqueId',
-				'globalStyle',
+			$caption_keys_to_ignore = array_merge(
+				array(
+					'captionManual',
+					'uniqueId',
+					'globalStyle',
+				),
+				Functions::get_caption_local_advanced_keys()
 			);
 			/**
 			 * Filter the caption keys to ignore when saving presets.

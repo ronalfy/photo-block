@@ -1062,72 +1062,67 @@ const PhotoCaptionBlock = ( props ) => {
 
 	const advancedInspectorControls = (
 		<>
-			{
-				! hasGlobalStyle( globalStyle ) && (
-					<>
-						<PanelRow>
-							<TextControl
-								label={ __( 'HTML Anchor', 'photo-block' ) }
-								value={ htmlAnchor }
-								onChange={ ( value ) => {
-									setAttributes( { htmlAnchor: value } );
-								} }
-								help={ __( 'Enter a word or two — without spaces — to make a unique web address just for this caption, called an "anchor." Then, you\'ll be able to link directly to this caption on your page.', 'photo-block' ) }
-								__next40pxDefaultSize={ true }
-							/>
-						</PanelRow>
-						<PanelRow>
-							<TextControl
-								label={ __( 'Caption CSS Class(es)', 'photo-block' ) }
-								value={ captionCSSClasses }
-								onChange={ ( value ) => {
-									setAttributes( { imageCSSClasses: value } );
-								} }
-								help={ __( 'Add CSS class(es) directly to the figcaption tag.', 'photo-block' ) }
-								__next40pxDefaultSize={ true }
-							/>
-						</PanelRow>
-						<PanelRow>
-							<CustomAttributesControl
-								attributes={ attributes }
-								setAttributes={ setAttributes }
-							/>
-						</PanelRow>
-						<PanelRow>
-							<ToggleControl
-								__nextHasNoMarginBottom={ true }
-								label={ __( 'Hide on Mobile', 'photo-block' ) }
-								checked={ hideOnMobile }
-								onChange={ ( value ) => {
-									setAttributes( { hideOnMobile: value } );
-								} }
-								help={ __( 'Hide this photo on mobile devices.', 'photo-block' ) }
-							/>
-						</PanelRow>
-						<PanelRow>
-							<ToggleControl
-								__nextHasNoMarginBottom={ true }
-								label={ __( 'Hide on Tablet', 'photo-block' ) }
-								checked={ hideOnTablet }
-								onChange={ ( value ) => {
-									setAttributes( { hideOnTablet: value } );
-								} }
-								help={ __( 'Hide this photo on tablet devices.', 'photo-block' ) }
-							/>
-						</PanelRow>
-						<PanelRow>
-							<ToggleControl
-								__nextHasNoMarginBottom={ true }
-								label={ __( 'Hide on Desktop', 'photo-block' ) }
-								checked={ hideOnDesktop }
-								onChange={ ( value ) => {
-									setAttributes( { hideOnDesktop: value } );
-								} }
-								help={ __( 'Hide this photo on desktop devices.', 'photo-block' ) }
-							/>
-						</PanelRow>
-					</>
-				) }
+			<PanelRow>
+				<TextControl
+					label={ __( 'HTML Anchor', 'photo-block' ) }
+					value={ htmlAnchor }
+					onChange={ ( value ) => {
+						setAttributes( { htmlAnchor: value } );
+					} }
+					help={ __( 'Enter a word or two — without spaces — to make a unique web address just for this caption, called an "anchor." Then, you\'ll be able to link directly to this caption on your page.', 'photo-block' ) }
+					__next40pxDefaultSize={ true }
+				/>
+			</PanelRow>
+			<PanelRow>
+				<TextControl
+					label={ __( 'Caption CSS Class(es)', 'photo-block' ) }
+					value={ captionCSSClasses }
+					onChange={ ( value ) => {
+						setAttributes( { captionCSSClasses: value } );
+					} }
+					help={ __( 'Add CSS class(es) directly to the figcaption tag.', 'photo-block' ) }
+					__next40pxDefaultSize={ true }
+				/>
+			</PanelRow>
+			<PanelRow>
+				<CustomAttributesControl
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
+			</PanelRow>
+			<PanelRow>
+				<ToggleControl
+					__nextHasNoMarginBottom={ true }
+					label={ __( 'Hide on Mobile', 'photo-block' ) }
+					checked={ hideOnMobile }
+					onChange={ ( value ) => {
+						setAttributes( { hideOnMobile: value } );
+					} }
+					help={ __( 'Hide this photo on mobile devices.', 'photo-block' ) }
+				/>
+			</PanelRow>
+			<PanelRow>
+				<ToggleControl
+					__nextHasNoMarginBottom={ true }
+					label={ __( 'Hide on Tablet', 'photo-block' ) }
+					checked={ hideOnTablet }
+					onChange={ ( value ) => {
+						setAttributes( { hideOnTablet: value } );
+					} }
+					help={ __( 'Hide this photo on tablet devices.', 'photo-block' ) }
+				/>
+			</PanelRow>
+			<PanelRow>
+				<ToggleControl
+					__nextHasNoMarginBottom={ true }
+					label={ __( 'Hide on Desktop', 'photo-block' ) }
+					checked={ hideOnDesktop }
+					onChange={ ( value ) => {
+						setAttributes( { hideOnDesktop: value } );
+					} }
+					help={ __( 'Hide this photo on desktop devices.', 'photo-block' ) }
+				/>
+			</PanelRow>
 			{ canSavePresets && (
 				<PanelRow>
 					<BaseControl
@@ -1328,6 +1323,8 @@ const PhotoCaptionBlock = ( props ) => {
 		</>
 	);
 
+	const captionAlignLocked = hasGlobalStyle( globalStyle );
+
 	const localToolbar = (
 		<BlockControls>
 			{
@@ -1355,27 +1352,39 @@ const PhotoCaptionBlock = ( props ) => {
 						<ToolbarGroup className="dlx-photo-block__caption-align-toolbar-buttons">
 							<ToolbarButton
 								icon={ <AlignLeft /> }
-								label={ __( 'Align Left', 'photo-block' ) }
+								label={ captionAlignLocked ? __( 'Align Left (controlled by global styles)', 'photo-block' ) : __( 'Align Left', 'photo-block' ) }
 								onClick={ () => {
+									if ( captionAlignLocked ) {
+										return;
+									}
 									setAttributes( { captionAlign: 'left' } );
 								} }
 								isActive={ captionAlign === 'left' }
+								disabled={ captionAlignLocked }
 							/>
 							<ToolbarButton
 								icon={ <AlignCenter /> }
-								label={ __( 'Align Center', 'photo-block' ) }
+								label={ captionAlignLocked ? __( 'Align Center (controlled by global styles)', 'photo-block' ) : __( 'Align Center', 'photo-block' ) }
 								onClick={ () => {
+									if ( captionAlignLocked ) {
+										return;
+									}
 									setAttributes( { captionAlign: 'center' } );
 								} }
 								isActive={ captionAlign === 'center' }
+								disabled={ captionAlignLocked }
 							/>
 							<ToolbarButton
 								icon={ <AlignRight /> }
-								label={ __( 'Align Right', 'photo-block' ) }
+								label={ captionAlignLocked ? __( 'Align Right (controlled by global styles)', 'photo-block' ) : __( 'Align Right', 'photo-block' ) }
 								onClick={ () => {
+									if ( captionAlignLocked ) {
+										return;
+									}
 									setAttributes( { captionAlign: 'right' } );
 								} }
 								isActive={ captionAlign === 'right' }
+								disabled={ captionAlignLocked }
 							/>
 						</ToolbarGroup>
 					</>

@@ -11,7 +11,6 @@ import { __ } from '@wordpress/i18n';
 import {
 	Shrink,
 	Droplet,
-	Wand2,
 	Maximize,
 	Globe,
 } from 'lucide-react';
@@ -20,7 +19,6 @@ import rgb2hex from 'rgb2hex';
 import { useSelect } from '@wordpress/data';
 import ColorPickerControl from '../../components/ColorPicker';
 import DropShadowControl from '../../components/DropShadow';
-import CSSGramButtonGroup from '../../components/CSSGramButtonGroup';
 import AspectRatioResponsiveControl from '../../components/AspectRatioResponsive';
 import SizeResponsiveControl from '../../components/SizeResponsive';
 import useDeviceType from '../../hooks/useDeviceType';
@@ -165,21 +163,6 @@ const SidebarImageInspectorControl = ( props ) => {
 								setAttributes={ setAttributes }
 							/>
 						) }
-					</PanelBodyControl>
-					<PanelBodyControl
-						title={ __( 'CSS Styles', 'photo-block' ) }
-						className="photo-block__inspector-panel"
-						icon={ <Wand2 /> }
-						id="photo-block__photo-css-gram"
-						uniqueId={ uniqueId }
-						initialOpen={ false }
-						scrollAfterOpen={ false }
-					>
-						<CSSGramButtonGroup
-							attributes={ attributes }
-							setAttributes={ setAttributes }
-							blockUniqueId={ blockUniqueId }
-						/>
 					</PanelBodyControl>
 					<PanelBodyControl
 						title={ __( 'Padding, Margin, and Border', 'photo-block' ) }

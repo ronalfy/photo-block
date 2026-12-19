@@ -253,6 +253,59 @@ class Functions {
 	}
 
 	/**
+	 * Photo Advanced attributes that stay with the block, not a global style.
+	 *
+	 * @return array Attribute keys.
+	 */
+	public static function get_photo_local_advanced_keys() {
+		return array(
+			'htmlAnchor',
+			'figureCSSClasses',
+			'imageCSSClasses',
+			'customAttributes',
+			'skipLazyLoading',
+			'imageProtectionEnabled',
+			'hideOnMobile',
+			'hideOnTablet',
+			'hideOnDesktop',
+		);
+	}
+
+	/**
+	 * Caption Advanced attributes that stay with the block, not a global style.
+	 *
+	 * @return array Attribute keys.
+	 */
+	public static function get_caption_local_advanced_keys() {
+		return array(
+			'htmlAnchor',
+			'captionCSSClasses',
+			'customAttributes',
+			'hideOnMobile',
+			'hideOnTablet',
+			'hideOnDesktop',
+		);
+	}
+
+	/**
+	 * Remove per-block Advanced keys from a global style attribute object.
+	 *
+	 * @param array  $attributes Attribute object.
+	 * @param string $type       photo|caption.
+	 * @return array Attributes without local Advanced keys.
+	 */
+	public static function omit_local_advanced_keys( array $attributes, $type = 'photo' ) {
+		$keys = 'caption' === $type ? self::get_caption_local_advanced_keys() : self::get_photo_local_advanced_keys();
+		foreach ( $keys as $key ) {
+			unset( $attributes[ $key ] );
+		}
+		if ( 'photo' === $type ) {
+			unset( $attributes['cssGramFilter'] );
+		}
+		return $attributes;
+	}
+
+	/**
 	 * Retrieve the image data for a given attachment ID.
 	 *
 	 * @param int    $attachment_id The attachment ID.

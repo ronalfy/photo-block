@@ -98,13 +98,6 @@ class Blocks {
 		);
 		if ( is_admin() ) {
 			// Load scripts in the admin in an iframe in the block editor.
-			wp_register_style(
-				'dlx-css-gram',
-				Functions::get_plugin_url( 'dist/dlx-css-gram.css' ),
-				array(),
-				Functions::get_plugin_version(),
-				'all'
-			);
 			$filepond_asset_path = require Functions::get_plugin_dir( 'dist/dlx-filepond.asset.php' );
 			wp_enqueue_script(
 				'dlx-filepond',
@@ -319,6 +312,7 @@ class Blocks {
 				$global_style_content   = json_decode( $global_style->post_content, true );
 				$caption_attributes     = $global_style_content['captionAttributes'] ?? array();
 				$caption_attributes     = Functions::sanitize_array_recursive( $caption_attributes );
+				$caption_attributes     = Functions::omit_local_advanced_keys( $caption_attributes, 'caption' );
 
 				if ( ! empty( $caption_attributes ) ) {
 					$attributes = array_replace_recursive( $attributes, $caption_attributes );
@@ -587,9 +581,10 @@ class Blocks {
 				$global_style_content   = json_decode( $global_style->post_content, true );
 				$photo_attributes       = $global_style_content['photoAttributes'] ?? array();
 				$photo_attributes       = Functions::sanitize_array_recursive( $photo_attributes );
+				$photo_attributes       = Functions::omit_local_advanced_keys( $photo_attributes, 'photo' );
 
 				// Image identity stays with the block, even for older presets.
-				unset( $photo_attributes['imageData'], $photo_attributes['photoMode'], $photo_attributes['imageSize'], $photo_attributes['imageSizeOverride'] );
+				unset( $photo_attributes['imageData'], $photo_attributes['photoMode'], $photo_attributes['imageSize'], $photo_attributes['imageSizeOverride'], $photo_attributes['cssGramFilter'] );
 
 				if ( isset( $attributes['mediaLinkOverride'] ) && false !== (bool) $attributes['mediaLinkOverride'] ) {
 					$photo_attributes['mediaLinkType']       = $attributes['mediaLinkType'];
@@ -708,29 +703,6 @@ class Blocks {
 		if ( ! empty( $attributes['customAttributes'] ) ) {
 			foreach ( $attributes['customAttributes'] as $attribute ) {
 				$image_data_attributes[ sanitize_key( $attribute['name'] ) ] = esc_attr( $attribute['value'] );
-			}
-		}
-
-		// Get whether a CSS Gram filter is enabled.
-		$css_gram_filter = $attributes['cssGramFilter'] ?? 'none';
-		if ( 'none' !== $css_gram_filter ) {
-			$image_classes[] = 'has-css-gram';
-			$image_classes[] = 'photo-block-' . $css_gram_filter;
-
-			// Register CSS Gram stylesheet.
-			if ( ! wp_style_is( 'dlx-css-gram', 'registered' ) ) {
-				wp_register_style(
-					'dlx-css-gram',
-					Functions::get_plugin_url( 'dist/dlx-css-gram.css' ),
-					array(),
-					Functions::get_plugin_version(),
-					'all'
-				);
-			}
-
-			// Print out the CSS Gram stylesheet.
-			if ( ! wp_style_is( 'dlx-css-gram', 'done' ) ) {
-				wp_print_styles( 'dlx-css-gram' );
 			}
 		}
 

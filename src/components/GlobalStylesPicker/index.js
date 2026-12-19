@@ -7,12 +7,16 @@ import {
 	Modal,
 	Button,
 	CheckboxControl,
+	SelectControl,
 } from '@wordpress/components';
 import { CircleMinus, Palette } from 'lucide-react';
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import globalStylesStore from '../../store/global-styles';
 import GlobalStylesButtonPreview from './ButtonPreview';
+import applyGlobalStyle from './applyGlobalStyle';
+import ClearBlockStyles from '../ClearBlockStyles';
 import { omitPhotoIdentity, pickPhotoIdentity } from '../../utils/photoIdentity';
+import { omitLocalAdvancedKeys, PHOTO_LOCAL_ADVANCED_KEYS, CAPTION_LOCAL_ADVANCED_KEYS } from '../../utils/globalStyleLocalKeys';
 
 const GlobalStylesPicker = ( props ) => {
 	const [ isRemoveModalOpen, setIsRemoveModalOpen ] = useState( false );
@@ -36,9 +40,19 @@ const GlobalStylesPicker = ( props ) => {
 		};
 	} );
 
-	// Exit if no global styles.
+	const clearBlockStyles = (
+		<ClearBlockStyles attributes={ props.attributes } clientId={ props.clientId } />
+	);
+
+	// Keep the reset control available even when no saved styles exist.
 	if ( Object.keys( globalStyles ).length === 0 ) {
-		return null;
+		return (
+			<ClearBlockStyles
+				attributes={ props.attributes }
+				clientId={ props.clientId }
+				standalone={ true }
+			/>
+		);
 	}
 
 	const getGlobalStyles = () => {
@@ -54,7 +68,30 @@ const GlobalStylesPicker = ( props ) => {
 			return (
 				<div className="photo-block-global-styles-selected">
 					<div className="photo-block-global-styles-selected-title">
-						{ globalStyle.title }
+						<SelectControl
+							label={ __( 'Global Style', 'photo-block' ) }
+							hideLabelFromVision={ true }
+							value={ props.attributes.globalStyle }
+							options={ Object.values( globalStyles ).map( ( style ) => ( {
+								label: style.title,
+								value: style.slug,
+							} ) ) }
+							onChange={ ( slug ) => {
+								if ( slug === props.attributes.globalStyle ) {
+									return;
+								}
+								const nextStyle = getGlobalStyleBySlug( slug );
+								if ( Object.keys( nextStyle ).length === 0 ) {
+									return;
+								}
+								applyGlobalStyle( {
+									globalStyle: nextStyle,
+									attributes: props.attributes,
+									clientId: props.clientId,
+									setAttributes: props.setAttributes,
+								} );
+							} }
+						/>
 					</div>
 					<div className="photo-block-global-styles-selected-actions">
 						<Button
@@ -110,19 +147,27 @@ const GlobalStylesPicker = ( props ) => {
 
 										// Keep the current look, but leave photo identity on the block.
 										const photoAttributes = {
-											...omitPhotoIdentity( globalStyle.content.photoAttributes ),
+											...omitLocalAdvancedKeys( omitPhotoIdentity( globalStyle.content.photoAttributes ), 'photo' ),
 											...pickPhotoIdentity( props.attributes ),
 											uniqueId: props.attributes.uniqueId,
 											screen: props.attributes.screen,
 											dataScreen: props.attributes.dataScreen,
 											altText: props.attributes.altText,
-											htmlAnchor: props.attributes.htmlAnchor,
 											globalStyle: 'none',
 										};
+										PHOTO_LOCAL_ADVANCED_KEYS.forEach( ( key ) => {
+											photoAttributes[ key ] = props.attributes[ key ];
+										} );
+										const captionBlock = getBlock( props.clientId )?.innerBlocks?.[ 0 ];
 										const captionAttributes = {
-											...globalStyle.content.captionAttributes,
+											...omitLocalAdvancedKeys( globalStyle.content.captionAttributes || {}, 'caption' ),
 											globalStyle: 'none',
 										};
+										if ( captionBlock?.attributes ) {
+											CAPTION_LOCAL_ADVANCED_KEYS.forEach( ( key ) => {
+												captionAttributes[ key ] = captionBlock.attributes[ key ];
+											} );
+										}
 
 										delete photoAttributes.inQueryLoop;
 										delete captionAttributes.inQueryLoop;
@@ -163,6 +208,7 @@ const GlobalStylesPicker = ( props ) => {
 				className="photo-block__inspector-panel"
 			>
 				{ getGlobalStyles() }
+				{ clearBlockStyles }
 			</PanelBody>
 		</>
 	);
