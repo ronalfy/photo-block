@@ -56,7 +56,6 @@ const CaptionBlockPreview = ( { photoAttributes, captionAttributes, uniqueId } )
 			'overlay-slide-up': overlayDisplayAnimation === 'slide-up',
 			'overlay-slide-left': overlayDisplayAnimation === 'slide-left',
 			'overlay-slide-right': overlayDisplayAnimation === 'slide-right',
-			'dlx-photo-block__caption-overlay': 'overlay' === captionPosition,
 		}
 	);
 
