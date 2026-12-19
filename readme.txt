@@ -230,6 +230,7 @@ Please report security bugs found in the source code of the undefined plugin thr
 * New feature: Custom Link accepts hash fragments and site-relative URLs, matching full URL support.
 * Bug fix: Caption alignment toolbar buttons are disabled while a global style is applied.
 * Bug fix: Advanced caption and photo options stay editable when a global style is applied, and are no longer saved or overridden by global styles.
+* Bug fix: Global style hover previews keep the style’s image shape and caption proportions.
 
 = 1.8.0 =
 * Released 2026-10-27
