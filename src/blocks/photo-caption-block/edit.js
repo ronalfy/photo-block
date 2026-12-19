@@ -1328,6 +1328,8 @@ const PhotoCaptionBlock = ( props ) => {
 		</>
 	);
 
+	const captionAlignLocked = hasGlobalStyle( globalStyle );
+
 	const localToolbar = (
 		<BlockControls>
 			{
@@ -1355,27 +1357,39 @@ const PhotoCaptionBlock = ( props ) => {
 						<ToolbarGroup className="dlx-photo-block__caption-align-toolbar-buttons">
 							<ToolbarButton
 								icon={ <AlignLeft /> }
-								label={ __( 'Align Left', 'photo-block' ) }
+								label={ captionAlignLocked ? __( 'Align Left (controlled by global styles)', 'photo-block' ) : __( 'Align Left', 'photo-block' ) }
 								onClick={ () => {
+									if ( captionAlignLocked ) {
+										return;
+									}
 									setAttributes( { captionAlign: 'left' } );
 								} }
 								isActive={ captionAlign === 'left' }
+								disabled={ captionAlignLocked }
 							/>
 							<ToolbarButton
 								icon={ <AlignCenter /> }
-								label={ __( 'Align Center', 'photo-block' ) }
+								label={ captionAlignLocked ? __( 'Align Center (controlled by global styles)', 'photo-block' ) : __( 'Align Center', 'photo-block' ) }
 								onClick={ () => {
+									if ( captionAlignLocked ) {
+										return;
+									}
 									setAttributes( { captionAlign: 'center' } );
 								} }
 								isActive={ captionAlign === 'center' }
+								disabled={ captionAlignLocked }
 							/>
 							<ToolbarButton
 								icon={ <AlignRight /> }
-								label={ __( 'Align Right', 'photo-block' ) }
+								label={ captionAlignLocked ? __( 'Align Right (controlled by global styles)', 'photo-block' ) : __( 'Align Right', 'photo-block' ) }
 								onClick={ () => {
+									if ( captionAlignLocked ) {
+										return;
+									}
 									setAttributes( { captionAlign: 'right' } );
 								} }
 								isActive={ captionAlign === 'right' }
+								disabled={ captionAlignLocked }
 							/>
 						</ToolbarGroup>
 					</>

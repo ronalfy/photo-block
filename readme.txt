@@ -228,6 +228,7 @@ Please report security bugs found in the source code of the undefined plugin thr
 * Bug fix: Replacing or swapping an image no longer conflicts with an applied global style.
 * Bug fix: Duplicate background colors and gradients in global style previews.
 * New feature: Custom Link accepts hash fragments and site-relative URLs, matching full URL support.
+* Bug fix: Caption alignment toolbar buttons are disabled while a global style is applied.
 
 = 1.8.0 =
 * Released 2026-10-27
