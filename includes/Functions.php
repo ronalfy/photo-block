@@ -2361,6 +2361,17 @@ class Functions {
 		foreach ( $screen_sizes as $screen_size ) {
 			foreach ( $font_family_keys as $key => $value ) {
 				$current_value = $typography[ $screen_size ][ $key ] ?? '';
+				if ( 'fontFamily' === $key ) {
+					$font_family_slug = self::get_hierarchical_placeholder_value(
+						$typography,
+						$screen_size,
+						$typography[ $screen_size ]['fontFamilySlug'] ?? '',
+						'fontFamilySlug'
+					);
+					if ( 'custom' === $font_family_slug ) {
+						continue;
+					}
+				}
 				if ( 'desktop' !== $screen_size && ! self::is_explicit_value( $current_value ) ) {
 					continue;
 				}
