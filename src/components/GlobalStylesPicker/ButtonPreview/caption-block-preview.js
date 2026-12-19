@@ -71,7 +71,7 @@ const CaptionBlockPreview = ( { photoAttributes, captionAttributes, uniqueId } )
 			>
 				{ 'overlay' === captionPosition && (
 					<>
-						<div className={ 'dlx-photo-block__caption-overlay ' + uniqueId }>
+						<div className={ classnames( 'dlx-photo-block__caption-overlay', uniqueId, `overlay-type-${ overlayBackgroundType }` ) }>
 							{ getCaption() }
 						</div>
 					</>

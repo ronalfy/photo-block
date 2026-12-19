@@ -401,6 +401,7 @@ class Blocks {
 
 		// Begin caption overlay classes.
 		$caption_overlay_styles   = array( 'dlx-photo-block__caption-overlay' );
+		$caption_overlay_styles[] = 'overlay-type-' . $attributes['overlayBackgroundType'];
 		$caption_overlay_styles[] = 'is-overlay' === $attributes['captionPosition'] ? 'is-overlay' : '';
 		$caption_overlay_styles[] = 'bottom' === $attributes['overlayCaptionVerticalPosition'] ? 'caption-vertical-bottom' : '';
 		$caption_overlay_styles[] = 'middle' === $attributes['overlayCaptionVerticalPosition'] ? 'caption-vertical-middle' : '';
