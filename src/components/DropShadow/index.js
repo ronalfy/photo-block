@@ -169,41 +169,42 @@ const DropShadowControl = ( props ) => {
 	return (
 		<BaseControl className="dlx-photo-block__drop-shadow-control" __nextHasNoMarginBottom={ true }>
 			<h3 className="dlx-photo-block__drop-shadow-control__title">{ __( 'Drop Shadow', 'photo-block' ) }</h3>
-			<div
-				className="dlx-photo-block__drop-shadow-presets"
-				role="listbox"
-				aria-label={ __( 'Drop shadows', 'photo-block' ) }
-			>
-				{ DROP_SHADOW_PRESETS.map( ( preset ) => {
-					const isActive = matchingPreset?.slug === preset.slug;
+			<div className="dlx-photo-block__drop-shadow-presets">
+				<div
+					className="dlx-photo-block__drop-shadow-preset-group"
+					role="group"
+					aria-label={ __( 'Drop shadows', 'photo-block' ) }
+				>
+					{ DROP_SHADOW_PRESETS.map( ( preset ) => {
+						const isActive = matchingPreset?.slug === preset.slug;
 
-					return (
-						<Tooltip key={ preset.slug } text={ preset.name }>
-							<button
-								type="button"
-								role="option"
-								aria-label={ preset.name }
-								aria-selected={ isActive }
-								className={
-									isActive
-										? 'dlx-photo-block__drop-shadow-preset is-active'
-										: 'dlx-photo-block__drop-shadow-preset'
-								}
-								style={ { boxShadow: getDropShadowCss( preset ) } }
-								onClick={ () => {
-									setAttributes( {
-										photoDropShadow: applyDropShadowPreset(
-											attributes.photoDropShadow,
-											preset
-										),
-									} );
-								} }
-							>
-								{ isActive && <Icon icon={ check } size={ 18 } /> }
-							</button>
-						</Tooltip>
-					);
-				} ) }
+						return (
+							<Tooltip key={ preset.slug } text={ preset.name }>
+								<button
+									type="button"
+									aria-label={ preset.name }
+									aria-pressed={ isActive }
+									className={
+										isActive
+											? 'dlx-photo-block__drop-shadow-preset is-active'
+											: 'dlx-photo-block__drop-shadow-preset'
+									}
+									style={ { boxShadow: getDropShadowCss( preset ) } }
+									onClick={ () => {
+										setAttributes( {
+											photoDropShadow: applyDropShadowPreset(
+												attributes.photoDropShadow,
+												preset
+											),
+										} );
+									} }
+								>
+									{ isActive && <Icon icon={ check } size={ 18 } /> }
+								</button>
+							</Tooltip>
+						);
+					} ) }
+				</div>
 				<Dropdown
 					className="dlx-photo-block__drop-shadow-edit"
 					open={ isEditing }
