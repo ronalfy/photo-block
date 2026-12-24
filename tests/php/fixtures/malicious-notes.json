@@ -1,0 +1,16 @@
+{
+	"tag_name": "2.1",
+	"draft": false,
+	"prerelease": false,
+	"html_url": "https://github.com/ronalfy/photo-block/releases/tag/2.1",
+	"published_at": "2026-12-24T00:00:00Z",
+	"body": "<script>alert(1)</script><img src=x onerror=alert(1)>Safe notes",
+	"assets": [
+		{
+			"name": "photo-block.zip",
+			"state": "uploaded",
+			"browser_download_url": "https://github.com/ronalfy/photo-block/releases/download/2.1/photo-block.zip",
+			"digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+		}
+	]
+}
