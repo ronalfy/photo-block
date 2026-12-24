@@ -110,7 +110,7 @@ class GitHub_Updater {
 	/**
 	 * Register updater hooks.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @return void
 	 */
@@ -129,7 +129,7 @@ class GitHub_Updater {
 	 * Photo Block always owns the response for its plugin file so an earlier
 	 * callback cannot substitute a different package URL.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param array|false $update      The plugin update data. Default false.
 	 * @param array       $plugin_data Plugin headers.
@@ -158,7 +158,7 @@ class GitHub_Updater {
 	/**
 	 * Provide plugin information for the View Details dialog.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param false|object|array $result The result object or array. Default false.
 	 * @param string             $action The type of information being requested.
@@ -193,7 +193,7 @@ class GitHub_Updater {
 	/**
 	 * Revalidate and verify a Photo Block package before WordPress installs it.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param false|string|\WP_Error $reply      Short-circuit value from earlier filters.
 	 * @param string                 $package    Package URL or local path.
@@ -248,7 +248,7 @@ class GitHub_Updater {
 	/**
 	 * Block Photo Block package downloads that leave the GitHub allowlist.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param false|array|\WP_Error $preempt Whether to preempt the request.
 	 * @param array                 $args    Request arguments.
@@ -277,7 +277,7 @@ class GitHub_Updater {
 	/**
 	 * Clear cached release data during a forced update check.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @return void
 	 */
@@ -297,7 +297,7 @@ class GitHub_Updater {
 	/**
 	 * Delete Photo Block GitHub release transients.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @return void
 	 */
@@ -309,7 +309,7 @@ class GitHub_Updater {
 	/**
 	 * Retrieve validated release metadata, using the cache when available.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @return array|false Normalized release data, or false on failure.
 	 */
@@ -338,7 +338,7 @@ class GitHub_Updater {
 	/**
 	 * Request and validate the latest GitHub release.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @return array|false Normalized release data, or false on failure.
 	 */
@@ -390,7 +390,7 @@ class GitHub_Updater {
 	/**
 	 * Validate and normalize a GitHub release payload.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param array $data Decoded GitHub release response.
 	 * @return array|false Normalized release data, or false if invalid.
@@ -440,7 +440,7 @@ class GitHub_Updater {
 	/**
 	 * Normalize a release tag into a comparable version string.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param string $tag Release tag name.
 	 * @return string|false Normalized version, or false if invalid.
@@ -469,7 +469,7 @@ class GitHub_Updater {
 	/**
 	 * Build the expected GitHub package URL for a release tag.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param string $tag Release tag name.
 	 * @return string|false Package URL, or false if the tag is invalid.
@@ -490,7 +490,7 @@ class GitHub_Updater {
 	/**
 	 * Determine whether a package URL is the expected GitHub release asset.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param string $url Package URL.
 	 * @param string $tag Release tag name.
@@ -525,7 +525,7 @@ class GitHub_Updater {
 	/**
 	 * Determine whether a download or redirect URL is on the GitHub allowlist.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param string $url Request URL.
 	 * @return bool True when the URL is allowed.
@@ -577,7 +577,7 @@ class GitHub_Updater {
 	/**
 	 * Normalize a GitHub asset digest into a SHA-256 hex string.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param mixed $digest GitHub asset digest.
 	 * @return string|false Lowercase SHA-256 hash, or false if invalid.
@@ -597,7 +597,7 @@ class GitHub_Updater {
 	/**
 	 * Confirm a downloaded package matches the expected SHA-256 digest.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param string $file   Local package path.
 	 * @param string $sha256 Expected SHA-256 hex digest.
@@ -623,7 +623,7 @@ class GitHub_Updater {
 	/**
 	 * Convert GitHub release notes into sanitized plain text.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param string $body Raw release notes.
 	 * @return string Sanitized plain-text changelog.
@@ -645,7 +645,7 @@ class GitHub_Updater {
 	/**
 	 * Get locally verified compatibility metadata.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @return array Compatibility fields.
 	 */
@@ -667,7 +667,7 @@ class GitHub_Updater {
 	/**
 	 * Build the native plugin update payload.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param array $release Normalized release data.
 	 * @return array Update payload.
@@ -697,7 +697,7 @@ class GitHub_Updater {
 	/**
 	 * Get the local plugin icon URLs for the Updates screen.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @return array Icon URLs keyed by WordPress size, or an empty array.
 	 */
@@ -724,7 +724,7 @@ class GitHub_Updater {
 	/**
 	 * Build the plugin information object for the details dialog.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param array $release Normalized release data.
 	 * @return object Plugin information.
@@ -769,7 +769,7 @@ class GitHub_Updater {
 	/**
 	 * Locate the uploaded photo-block.zip asset and construct its package URL.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param array  $assets Release assets.
 	 * @param string $tag    Release tag name.
@@ -811,7 +811,7 @@ class GitHub_Updater {
 	/**
 	 * Resolve a trusted release details URL.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param array  $data GitHub release data.
 	 * @param string $tag  Release tag name.
@@ -852,7 +852,7 @@ class GitHub_Updater {
 	/**
 	 * Confirm Photo Block is installed with the expected Update URI.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @return bool True when the installed plugin matches.
 	 */
@@ -874,7 +874,7 @@ class GitHub_Updater {
 	/**
 	 * Confirm cached data still matches the normalized release shape.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param array $release Cached release data.
 	 * @return bool True when the cache entry is usable.
@@ -901,7 +901,7 @@ class GitHub_Updater {
 	/**
 	 * Determine whether an upgrade is installing Photo Block.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param string $package    Package URL or path.
 	 * @param array  $hook_extra Extra upgrade arguments.
@@ -923,7 +923,7 @@ class GitHub_Updater {
 	/**
 	 * Use an existing local package or download the expected GitHub asset.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param false|string $reply    Short-circuit value from earlier filters.
 	 * @param string       $expected Expected package URL.
@@ -954,7 +954,7 @@ class GitHub_Updater {
 	/**
 	 * Cache a failed lookup.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param int $ttl Cache lifetime in seconds.
 	 * @return void
@@ -974,7 +974,7 @@ class GitHub_Updater {
 	/**
 	 * Determine a rate-limit cache lifetime from response headers.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @param array $response HTTP response.
 	 * @return int Cache lifetime in seconds.
@@ -999,7 +999,7 @@ class GitHub_Updater {
 	/**
 	 * Read the Tested up to value from readme.txt.
 	 *
-	 * @since 1.9.5
+	 * @since 2.0.0
 	 *
 	 * @return string Tested WordPress version, or an empty string.
 	 */

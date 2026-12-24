@@ -1,15 +1,15 @@
 {
-	"tag_name": "1.9.5",
+	"tag_name": "2.0.0",
 	"draft": false,
 	"prerelease": false,
-	"html_url": "https://github.com/ronalfy/photo-block/releases/tag/1.9.5",
-	"published_at": "2026-12-19T15:34:01Z",
+	"html_url": "https://github.com/ronalfy/photo-block/releases/tag/2.0.0",
+	"published_at": "2026-12-24T00:00:00Z",
 	"body": "Current release.",
 	"assets": [
 		{
 			"name": "photo-block.zip",
 			"state": "uploaded",
-			"browser_download_url": "https://github.com/ronalfy/photo-block/releases/download/1.9.5/photo-block.zip",
+			"browser_download_url": "https://github.com/ronalfy/photo-block/releases/download/2.0.0/photo-block.zip",
 			"digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 		}
 	]

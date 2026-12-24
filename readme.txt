@@ -3,7 +3,7 @@ Contributors: ronalfy
 Tags: image block, image lightbox, captions, images, responsive image
 Requires at least: 7.2
 Tested up to: 7.2
-Stable tag: 1.9.4
+Stable tag: 2.0.0
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -221,6 +221,13 @@ Please report security bugs found in the source code of the undefined plugin thr
 
 == Changelog ==
 
+= 2.0.0 =
+* Released 2026-12-24
+* Photo Block is now updated from GitHub Releases instead of WordPress.org.
+* New feature: Native WordPress update checks, View Details, and plugin updates from the GitHub release ZIP.
+* New feature: Dashboard → Updates shows the Photo Block shutter icon.
+* Security: Update packages are constructed from the expected GitHub repository and tag, revalidated before download, restricted to GitHub download hosts, and checked against GitHub’s SHA-256 digest.
+
 = 1.9.5 =
 * Released 2026-12-19
 * Removed CSS Gram image filters.
@@ -377,6 +384,9 @@ Please report security bugs found in the source code of the undefined plugin thr
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.0.0 =
+Moves Photo Block updates to GitHub Releases, with package URL checks and SHA-256 verification.
 
 = 1.9.5 =
 Removes CSS Gram filters, adds drop shadow presets, and lets you switch global styles from the sidebar.

@@ -168,8 +168,8 @@ class Photo_Block_GitHub_Updater_Test {
 		$this->prime_fixture( 'latest-stable.json' );
 		$update = $this->get_update();
 		$this->assert_true( is_array( $update ), 'Newer stable release returns update metadata.' );
-		$this->assert_same( '1.9.6', $update['version'], 'Newer stable release version is 1.9.6.' );
-		$this->assert_same( 'https://github.com/ronalfy/photo-block/releases/download/1.9.6/photo-block.zip', $update['package'], 'Newer stable release uses the uploaded ZIP asset.' );
+		$this->assert_same( '2.1', $update['version'], 'Newer stable release version is 2.1.' );
+		$this->assert_same( 'https://github.com/ronalfy/photo-block/releases/download/2.1/photo-block.zip', $update['package'], 'Newer stable release uses the uploaded ZIP asset.' );
 		$this->assert_true( ! empty( $update['icons']['1x'] ), 'Newer stable release includes a plugin icon.' );
 		$this->assert_true( false !== strpos( $update['icons']['1x'], '/assets/shutter.png' ), 'Update icon uses the local shutter image.' );
 		$this->assert_same( $update['icons']['1x'], $update['icons']['2x'], 'Retina update icon uses the same shutter image.' );
@@ -185,7 +185,7 @@ class Photo_Block_GitHub_Updater_Test {
 		$this->prime_fixture( 'matching.json' );
 		$update = $this->get_update();
 		$this->assert_true( is_array( $update ), 'Matching release still returns metadata.' );
-		$this->assert_same( '1.9.5', $update['version'], 'Matching release version is 1.9.5.' );
+		$this->assert_same( '2.0.0', $update['version'], 'Matching release version is 2.0.0.' );
 	}
 
 	/**
@@ -210,8 +210,8 @@ class Photo_Block_GitHub_Updater_Test {
 		$this->prime_fixture( 'v-prefix.json' );
 		$update = $this->get_update();
 		$this->assert_true( is_array( $update ), 'Leading v tag returns update metadata.' );
-		$this->assert_same( '1.9.6', $update['version'], 'Leading v tag normalizes to 1.9.6.' );
-		$this->assert_same( 'https://github.com/ronalfy/photo-block/releases/download/v1.9.6/photo-block.zip', $update['package'], 'Leading v tag keeps the original tag in the package URL.' );
+		$this->assert_same( '2.1', $update['version'], 'Leading v tag normalizes to 2.1.' );
+		$this->assert_same( 'https://github.com/ronalfy/photo-block/releases/download/v2.1/photo-block.zip', $update['package'], 'Leading v tag keeps the original tag in the package URL.' );
 	}
 
 	/**
@@ -258,7 +258,7 @@ class Photo_Block_GitHub_Updater_Test {
 		$this->assert_true( is_array( $first ), 'Successful API response returns normalized metadata.' );
 		$this->assert_same( $count, $this->request_count, 'Cached response does not make a second HTTP request.' );
 		$this->assert_same( $first['version'], $second['version'], 'Cached response reuses the normalized version.' );
-		$this->assert_same( 'https://github.com/ronalfy/photo-block/releases/download/1.9.6/photo-block.zip', $first['package'], 'Normalized metadata stores the constructed package URL.' );
+		$this->assert_same( 'https://github.com/ronalfy/photo-block/releases/download/2.1/photo-block.zip', $first['package'], 'Normalized metadata stores the constructed package URL.' );
 		$this->assert_same( 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', $first['sha256'], 'Normalized metadata stores the GitHub SHA-256 digest.' );
 	}
 
@@ -534,8 +534,8 @@ class Photo_Block_GitHub_Updater_Test {
 		);
 
 		$this->assert_true( is_array( $update ), 'Photo Block replaces a prefilled update payload.' );
-		$this->assert_same( '1.9.6', $update['version'], 'Replaced Photo Block payload uses the GitHub release version.' );
-		$this->assert_same( 'https://github.com/ronalfy/photo-block/releases/download/1.9.6/photo-block.zip', $update['package'], 'Replaced Photo Block payload uses the constructed GitHub package URL.' );
+		$this->assert_same( '2.1', $update['version'], 'Replaced Photo Block payload uses the GitHub release version.' );
+		$this->assert_same( 'https://github.com/ronalfy/photo-block/releases/download/2.1/photo-block.zip', $update['package'], 'Replaced Photo Block payload uses the constructed GitHub package URL.' );
 	}
 
 	/**
@@ -553,7 +553,7 @@ class Photo_Block_GitHub_Updater_Test {
 
 		$this->assert_true( is_object( $info ), 'Plugin information dialog returns an object.' );
 		$this->assert_same( 'photo-block', $info->slug, 'Plugin information slug is photo-block.' );
-		$this->assert_same( '1.9.6', $info->version, 'Plugin information version comes from the release.' );
+		$this->assert_same( '2.1', $info->version, 'Plugin information version comes from the release.' );
 		$this->assert_true( ! empty( $info->download_link ), 'Plugin information includes a download link.' );
 		$this->assert_true( ! empty( $info->sections['changelog'] ), 'Plugin information includes a changelog.' );
 		$this->assert_same( '7.2', $info->requires, 'Plugin information includes the local WordPress requirement.' );
@@ -603,8 +603,8 @@ class Photo_Block_GitHub_Updater_Test {
 		);
 
 		$this->assert_true( is_object( $info ), 'Photo Block plugin information replaces an earlier result.' );
-		$this->assert_same( '1.9.6', $info->version, 'Replaced plugin information uses the GitHub release version.' );
-		$this->assert_same( 'https://github.com/ronalfy/photo-block/releases/download/1.9.6/photo-block.zip', $info->download_link, 'Replaced plugin information uses the constructed GitHub package URL.' );
+		$this->assert_same( '2.1', $info->version, 'Replaced plugin information uses the GitHub release version.' );
+		$this->assert_same( 'https://github.com/ronalfy/photo-block/releases/download/2.1/photo-block.zip', $info->download_link, 'Replaced plugin information uses the constructed GitHub package URL.' );
 	}
 
 	/**
@@ -696,7 +696,7 @@ class Photo_Block_GitHub_Updater_Test {
 	 */
 	private function test_download_host_allowlist() {
 		$this->assert_true(
-			\DLXPlugins\PhotoBlock\GitHub_Updater::is_allowed_download_request_url( 'https://github.com/ronalfy/photo-block/releases/download/1.9.6/photo-block.zip' ),
+			\DLXPlugins\PhotoBlock\GitHub_Updater::is_allowed_download_request_url( 'https://github.com/ronalfy/photo-block/releases/download/2.1/photo-block.zip' ),
 			'Expected GitHub package URL is allowed.'
 		);
 		$this->assert_true(
