@@ -31,6 +31,13 @@ class GitHub_Updater {
 	const API_URL = 'https://api.github.com/repos/ronalfy/photo-block/releases/latest';
 
 	/**
+	 * GitHub API base for this repository.
+	 *
+	 * @var string
+	 */
+	const API_BASE = 'https://api.github.com/repos/ronalfy/photo-block';
+
+	/**
 	 * Expected plugin basename.
 	 *
 	 * @var string
@@ -119,6 +126,7 @@ class GitHub_Updater {
 		add_filter( 'plugins_api', array( static::class, 'filter_plugin_info' ), 100, 3 );
 		add_filter( 'upgrader_pre_download', array( static::class, 'filter_pre_download' ), 10, 4 );
 		add_filter( 'pre_http_request', array( static::class, 'restrict_download_request' ), 10, 3 );
+		add_action( 'requests-requests.before_redirect', array( static::class, 'restrict_download_redirect' ), 10, 1 );
 		add_action( 'load-update-core.php', array( static::class, 'maybe_clear_cache_on_force_check' ), 1 );
 		add_action( 'delete_site_transient_update_plugins', array( static::class, 'clear_cache' ) );
 	}
@@ -210,7 +218,15 @@ class GitHub_Updater {
 			return $reply;
 		}
 
-		$release = self::get_release();
+		$tag = self::get_package_tag( $package );
+		if ( false === $tag ) {
+			return new \WP_Error(
+				'photo_block_untrusted_package',
+				__( 'Photo Block refused an unexpected update package URL.', 'photo-block' )
+			);
+		}
+
+		$release = self::get_release_for_tag( $tag );
 		if ( false === $release ) {
 			return new \WP_Error(
 				'photo_block_update_unavailable',
@@ -219,7 +235,7 @@ class GitHub_Updater {
 		}
 
 		$expected = self::build_package_url( $release['tag'] );
-		if ( false === $expected || ! is_string( $package ) || $package !== $expected || ! self::is_valid_package_url( $package, $release['tag'] ) ) {
+		if ( false === $expected || $package !== $expected || ! self::is_valid_package_url( $package, $release['tag'] ) ) {
 			return new \WP_Error(
 				'photo_block_untrusted_package',
 				__( 'Photo Block refused an unexpected update package URL.', 'photo-block' )
@@ -248,6 +264,9 @@ class GitHub_Updater {
 	/**
 	 * Block Photo Block package downloads that leave the GitHub allowlist.
 	 *
+	 * This checks the first request URL. Redirect destinations are checked
+	 * separately because WordPress follows them inside the HTTP library.
+	 *
 	 * @since 2.0.0
 	 *
 	 * @param false|array|\WP_Error $preempt Whether to preempt the request.
@@ -272,6 +291,35 @@ class GitHub_Updater {
 			'photo_block_disallowed_download_host',
 			__( 'Photo Block refused an update download from an unexpected host.', 'photo-block' )
 		);
+	}
+
+	/**
+	 * Block Photo Block package download redirects that leave the GitHub allowlist.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @throws \WpOrg\Requests\Exception When the Requests exception class is available.
+	 * @throws \RuntimeException         When the Requests exception class is unavailable.
+	 *
+	 * @param string $location Redirect URL.
+	 * @return void
+	 */
+	public static function restrict_download_redirect( $location ) {
+		if ( ! self::$enforce_download_hosts ) {
+			return;
+		}
+
+		if ( is_string( $location ) && self::is_allowed_download_request_url( $location ) ) {
+			return;
+		}
+
+		$message = __( 'Photo Block refused an update download from an unexpected host.', 'photo-block' );
+
+		if ( class_exists( '\WpOrg\Requests\Exception' ) ) {
+			throw new \WpOrg\Requests\Exception( $message, 'photo_block_disallowed_download_host' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is not rendered as HTML.
+		}
+
+		throw new \RuntimeException( $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is not rendered as HTML.
 	}
 
 	/**
@@ -343,48 +391,143 @@ class GitHub_Updater {
 	 * @return array|false Normalized release data, or false on failure.
 	 */
 	public static function request_latest_release() {
-		$response = wp_safe_remote_get(
-			self::API_URL,
-			array(
-				'timeout' => self::REQUEST_TIMEOUT,
-				'headers' => array(
-					'Accept'               => 'application/vnd.github+json',
-					'X-GitHub-Api-Version' => '2022-11-28',
-					'User-Agent'           => 'PhotoBlock/' . DLX_PHOTO_BLOCK_VERSION,
-				),
-			)
-		);
+		$release = self::request_release( self::API_URL, true );
+		if ( false === $release ) {
+			return false;
+		}
 
+		return $release;
+	}
+
+	/**
+	 * Retrieve a published release for a specific tag.
+	 *
+	 * The latest-release cache is reused only when it already describes this tag.
+	 * Tag lookups never replace that cache.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $tag Release tag name.
+	 * @return array|false Normalized release data, or false on failure.
+	 */
+	public static function get_release_for_tag( $tag ) {
+		if ( ! is_string( $tag ) || false === self::normalize_version( $tag ) ) {
+			return false;
+		}
+
+		$cached = get_site_transient( self::CACHE_KEY );
+		if ( is_array( $cached ) && self::is_normalized_release( $cached ) && $tag === $cached['tag'] ) {
+			return $cached;
+		}
+
+		return self::request_release( self::API_BASE . '/releases/tags/' . rawurlencode( $tag ), false );
+	}
+
+	/**
+	 * Extract the release tag from a Photo Block package URL.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $url Package URL.
+	 * @return string|false Release tag, or false if the URL is not trusted.
+	 */
+	public static function get_package_tag( $url ) {
+		if ( ! is_string( $url ) || '' === $url ) {
+			return false;
+		}
+
+		$parts = wp_parse_url( $url );
+		if ( ! is_array( $parts ) || empty( $parts['path'] ) ) {
+			return false;
+		}
+
+		if ( ! preg_match( '#^/ronalfy/photo-block/releases/download/([^/]+)/' . preg_quote( self::ASSET_NAME, '#' ) . '$#', $parts['path'], $matches ) ) {
+			return false;
+		}
+
+		$tag = $matches[1];
+		if ( ! self::is_valid_package_url( $url, $tag ) ) {
+			return false;
+		}
+
+		return $tag;
+	}
+
+	/**
+	 * Request and validate a GitHub release.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $url          Release API URL.
+	 * @param bool   $cache_errors Whether failures should be cached for latest-release lookups.
+	 * @return array|false Normalized release data, or false on failure.
+	 */
+	private static function request_release( $url, $cache_errors ) {
+		$response = self::request_github( $url, 'application/vnd.github+json' );
 		if ( is_wp_error( $response ) ) {
-			self::cache_failure( self::FAILURE_TTL );
+			if ( $cache_errors ) {
+				self::cache_failure( self::FAILURE_TTL );
+			}
 			return false;
 		}
 
 		$status_code = (int) wp_remote_retrieve_response_code( $response );
 		if ( 403 === $status_code || 429 === $status_code ) {
-			self::cache_failure( self::get_rate_limit_ttl( $response ) );
+			if ( $cache_errors ) {
+				self::cache_failure( self::get_rate_limit_ttl( $response ) );
+			}
 			return false;
 		}
 
 		if ( 200 !== $status_code ) {
-			self::cache_failure( self::FAILURE_TTL );
+			if ( $cache_errors ) {
+				self::cache_failure( self::FAILURE_TTL );
+			}
 			return false;
 		}
 
 		$body = wp_remote_retrieve_body( $response );
 		$data = json_decode( $body, true );
 		if ( ! is_array( $data ) ) {
-			self::cache_failure( self::FAILURE_TTL );
+			if ( $cache_errors ) {
+				self::cache_failure( self::FAILURE_TTL );
+			}
 			return false;
 		}
 
 		$release = self::normalize_release( $data );
 		if ( false === $release ) {
-			self::cache_failure( self::FAILURE_TTL );
+			if ( $cache_errors ) {
+				self::cache_failure( self::FAILURE_TTL );
+			}
 			return false;
 		}
 
 		return $release;
+	}
+
+	/**
+	 * Perform a GitHub API GET request.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $url    Request URL.
+	 * @param string $accept Accept header value.
+	 * @return array|\WP_Error HTTP response, or an error.
+	 */
+	private static function request_github( $url, $accept ) {
+		return wp_safe_remote_get(
+			$url,
+			array(
+				'timeout'             => self::REQUEST_TIMEOUT,
+				'limit_response_size' => MB_IN_BYTES,
+				'headers'             => array(
+					'Accept'               => $accept,
+					'X-GitHub-Api-Version' => '2022-11-28',
+					'User-Agent'           => 'PhotoBlock/' . DLX_PHOTO_BLOCK_VERSION,
+				),
+			)
+		);
 	}
 
 	/**

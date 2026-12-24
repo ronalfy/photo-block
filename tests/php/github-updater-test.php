@@ -77,6 +77,13 @@ class Photo_Block_GitHub_Updater_Test {
 	private $request_count = 0;
 
 	/**
+	 * Mocked release payloads keyed by tag.
+	 *
+	 * @var array
+	 */
+	private $tag_releases = array();
+
+	/**
 	 * Run the test suite.
 	 *
 	 * @return int Exit code.
@@ -118,7 +125,9 @@ class Photo_Block_GitHub_Updater_Test {
 		$this->test_download_rejects_rewritten_package_url();
 		$this->test_download_accepts_matching_hash();
 		$this->test_download_rejects_hash_mismatch();
+		$this->test_download_accepts_previous_published_release();
 		$this->test_download_host_allowlist();
+		$this->test_download_redirect_allowlist();
 
 		remove_filter( 'pre_http_request', array( $this, 'mock_http_request' ), 10 );
 		\DLXPlugins\PhotoBlock\GitHub_Updater::clear_cache();
@@ -137,10 +146,30 @@ class Photo_Block_GitHub_Updater_Test {
 	 * @return false|array|\WP_Error Mocked response or the original value.
 	 */
 	public function mock_http_request( $preempt, $args, $url ) {
+		if ( preg_match( '#https://api\.github\.com/repos/ronalfy/photo-block/releases/tags/([^/?]+)#', $url, $matches ) ) {
+			$tag = rawurldecode( $matches[1] );
+			if ( isset( $this->tag_releases[ $tag ] ) ) {
+				return $this->mock_response( $this->tag_releases[ $tag ] );
+			}
+
+			return $this->mock_response( '{"message":"Not Found"}', 404 );
+		}
+
 		if ( false === strpos( $url, 'https://api.github.com/repos/ronalfy/photo-block/releases/latest' ) ) {
 			return $preempt;
 		}
 
+		return $this->mock_response( $this->body, $this->status_code );
+	}
+
+	/**
+	 * Build a mocked HTTP response.
+	 *
+	 * @param string $body        Response body.
+	 * @param int    $status_code Response status code.
+	 * @return array|\WP_Error Mocked response.
+	 */
+	private function mock_response( $body, $status_code = 200 ) {
 		++$this->request_count;
 
 		if ( $this->timeout ) {
@@ -149,9 +178,9 @@ class Photo_Block_GitHub_Updater_Test {
 
 		return array(
 			'headers'  => $this->headers,
-			'body'     => $this->body,
+			'body'     => $body,
 			'response' => array(
-				'code'    => $this->status_code,
+				'code'    => $status_code,
 				'message' => 'OK',
 			),
 			'cookies'  => array(),
@@ -284,10 +313,54 @@ class Photo_Block_GitHub_Updater_Test {
 	private function test_forced_check_clears_cache() {
 		$this->prime_fixture( 'latest-stable.json' );
 		\DLXPlugins\PhotoBlock\GitHub_Updater::get_release();
-		$count = $this->request_count;
-		\DLXPlugins\PhotoBlock\GitHub_Updater::clear_cache();
-		\DLXPlugins\PhotoBlock\GitHub_Updater::get_release();
-		$this->assert_same( $count + 1, $this->request_count, 'Forced cache clear triggers a new GitHub request.' );
+		$count         = $this->request_count;
+		$original_get  = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Test restores the original query args.
+		$original_user = get_current_user_id();
+		$admin_id      = $this->get_administrator_id();
+		$subscriber_id = $this->get_subscriber_id();
+
+		$this->assert_true(
+			false !== has_action( 'load-update-core.php', array( \DLXPlugins\PhotoBlock\GitHub_Updater::class, 'maybe_clear_cache_on_force_check' ) ),
+			'Forced update checks are registered on load-update-core.php.'
+		);
+		$this->assert_true( $admin_id > 0, 'An administrator account is available for forced-check tests.' );
+
+		try {
+			wp_set_current_user( $admin_id );
+			$_GET['force-check'] = '1';
+			\DLXPlugins\PhotoBlock\GitHub_Updater::maybe_clear_cache_on_force_check();
+			\DLXPlugins\PhotoBlock\GitHub_Updater::get_release();
+			$this->assert_same( $count + 1, $this->request_count, 'Forced check clears the cache for an authorized user.' );
+
+			\DLXPlugins\PhotoBlock\GitHub_Updater::get_release();
+			$count = $this->request_count;
+			unset( $_GET['force-check'] );
+			\DLXPlugins\PhotoBlock\GitHub_Updater::maybe_clear_cache_on_force_check();
+			\DLXPlugins\PhotoBlock\GitHub_Updater::get_release();
+			$this->assert_same( $count, $this->request_count, 'Update screen without force-check leaves the cache intact.' );
+
+			$_GET['force-check'] = '0';
+			\DLXPlugins\PhotoBlock\GitHub_Updater::maybe_clear_cache_on_force_check();
+			\DLXPlugins\PhotoBlock\GitHub_Updater::get_release();
+			$this->assert_same( $count, $this->request_count, 'Non-forcing force-check value leaves the cache intact.' );
+
+			if ( $subscriber_id > 0 ) {
+				wp_set_current_user( $subscriber_id );
+				$_GET['force-check'] = '1';
+				\DLXPlugins\PhotoBlock\GitHub_Updater::maybe_clear_cache_on_force_check();
+				\DLXPlugins\PhotoBlock\GitHub_Updater::get_release();
+				$this->assert_same( $count, $this->request_count, 'Unauthorized forced check leaves the cache intact.' );
+			} else {
+				wp_set_current_user( 0 );
+				$_GET['force-check'] = '1';
+				\DLXPlugins\PhotoBlock\GitHub_Updater::maybe_clear_cache_on_force_check();
+				\DLXPlugins\PhotoBlock\GitHub_Updater::get_release();
+				$this->assert_same( $count, $this->request_count, 'Logged-out forced check leaves the cache intact.' );
+			}
+		} finally {
+			$_GET = $original_get; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Restores the original test request state.
+			wp_set_current_user( $original_user );
+		}
 	}
 
 	/**
@@ -690,6 +763,41 @@ class Photo_Block_GitHub_Updater_Test {
 	}
 
 	/**
+	 * A previously offered published release should still download after latest changes.
+	 *
+	 * @return void
+	 */
+	private function test_download_accepts_previous_published_release() {
+		$this->prime_fixture( 'latest-stable.json' );
+		$latest = \DLXPlugins\PhotoBlock\GitHub_Updater::get_release();
+		$file   = wp_tempnam( 'photo-block-previous-release.zip' );
+		file_put_contents( $file, 'previous-photo-block-package' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Local test package.
+
+		$previous                        = json_decode( (string) file_get_contents( __DIR__ . '/fixtures/matching.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local test fixture.
+		$previous['assets'][0]['digest'] = 'sha256:' . hash_file( 'sha256', $file );
+		$this->tag_releases['2.0.0']     = wp_json_encode( $previous );
+
+		$result = \DLXPlugins\PhotoBlock\GitHub_Updater::filter_pre_download(
+			$file,
+			'https://github.com/ronalfy/photo-block/releases/download/2.0.0/photo-block.zip',
+			null,
+			array(
+				'plugin' => 'photo-block/photo-block.php',
+				'type'   => 'plugin',
+				'action' => 'update',
+			)
+		);
+
+		$cached = \DLXPlugins\PhotoBlock\GitHub_Updater::get_release();
+		$this->assert_same( $file, $result, 'Previously published package is accepted after latest changes.' );
+		$this->assert_same( $latest['tag'], $cached['tag'], 'Tag lookup does not replace the latest-release cache.' );
+
+		if ( is_string( $file ) && file_exists( $file ) ) {
+			wp_delete_file( $file );
+		}
+	}
+
+	/**
 	 * Download redirects should stay on the GitHub allowlist.
 	 *
 	 * @return void
@@ -721,6 +829,60 @@ class Photo_Block_GitHub_Updater_Test {
 	}
 
 	/**
+	 * Download redirects should be checked against the GitHub allowlist.
+	 *
+	 * @return void
+	 */
+	private function test_download_redirect_allowlist() {
+		$this->assert_true(
+			false !== has_action( 'requests-requests.before_redirect', array( \DLXPlugins\PhotoBlock\GitHub_Updater::class, 'restrict_download_redirect' ) ),
+			'Download redirect host checks are registered.'
+		);
+
+		$inactive = true;
+		try {
+			\DLXPlugins\PhotoBlock\GitHub_Updater::restrict_download_redirect( 'https://evil.example/photo-block.zip' );
+		} catch ( \Exception $e ) {
+			$inactive = false;
+		}
+		$this->assert_true( $inactive, 'Redirect host restriction stays inactive outside a Photo Block package download.' );
+
+		$this->set_download_host_enforcement( true );
+
+		try {
+			$allowed = true;
+			try {
+				\DLXPlugins\PhotoBlock\GitHub_Updater::restrict_download_redirect( 'https://release-assets.githubusercontent.com/github-production-release-asset/photo-block.zip?token=abc' );
+			} catch ( \Exception $e ) {
+				$allowed = false;
+			}
+			$this->assert_true( $allowed, 'GitHub CDN redirect remains allowed during a Photo Block package download.' );
+
+			$blocked = false;
+			try {
+				\DLXPlugins\PhotoBlock\GitHub_Updater::restrict_download_redirect( 'https://evil.example/photo-block.zip' );
+			} catch ( \Exception $e ) {
+				$blocked = false !== strpos( $e->getMessage(), 'unexpected host' );
+			}
+			$this->assert_true( $blocked, 'Unexpected redirect host is rejected during a Photo Block package download.' );
+		} finally {
+			$this->set_download_host_enforcement( false );
+		}
+	}
+
+	/**
+	 * Toggle download host enforcement for redirect tests.
+	 *
+	 * @param bool $enabled Whether host enforcement should be active.
+	 * @return void
+	 */
+	private function set_download_host_enforcement( $enabled ) {
+		$property = new \ReflectionProperty( '\DLXPlugins\PhotoBlock\GitHub_Updater', 'enforce_download_hosts' );
+		$property->setAccessible( true );
+		$property->setValue( null, (bool) $enabled );
+	}
+
+	/**
 	 * Load a fixture and reset updater state.
 	 *
 	 * @param string $filename Fixture filename.
@@ -731,6 +893,40 @@ class Photo_Block_GitHub_Updater_Test {
 		$path              = __DIR__ . '/fixtures/' . $filename;
 		$this->body        = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local test fixture.
 		$this->status_code = 200;
+	}
+
+	/**
+	 * Get an administrator user ID for capability tests.
+	 *
+	 * @return int User ID, or 0 if none exists.
+	 */
+	private function get_administrator_id() {
+		$users = get_users(
+			array(
+				'role'   => 'administrator',
+				'number' => 1,
+				'fields' => 'ID',
+			)
+		);
+
+		return empty( $users ) ? 0 : (int) $users[0];
+	}
+
+	/**
+	 * Get a subscriber user ID for capability tests.
+	 *
+	 * @return int User ID, or 0 if none exists.
+	 */
+	private function get_subscriber_id() {
+		$users = get_users(
+			array(
+				'role'   => 'subscriber',
+				'number' => 1,
+				'fields' => 'ID',
+			)
+		);
+
+		return empty( $users ) ? 0 : (int) $users[0];
 	}
 
 	/**
@@ -745,6 +941,7 @@ class Photo_Block_GitHub_Updater_Test {
 		$this->headers       = array();
 		$this->timeout       = false;
 		$this->request_count = 0;
+		$this->tag_releases  = array();
 	}
 
 	/**
