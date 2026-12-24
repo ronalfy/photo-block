@@ -101,6 +101,7 @@ class Photo_Block_GitHub_Updater_Test {
 		$this->test_successful_response_and_cache();
 		$this->test_expired_cache();
 		$this->test_forced_check_clears_cache();
+		$this->test_release_compatibility_metadata();
 		$this->test_rate_limit_403();
 		$this->test_rate_limit_429();
 		$this->test_http_404();
@@ -199,6 +200,8 @@ class Photo_Block_GitHub_Updater_Test {
 		$this->assert_true( is_array( $update ), 'Newer stable release returns update metadata.' );
 		$this->assert_same( '2.1', $update['version'], 'Newer stable release version is 2.1.' );
 		$this->assert_same( 'https://github.com/ronalfy/photo-block/releases/download/2.1/photo-block.zip', $update['package'], 'Newer stable release uses the uploaded ZIP asset.' );
+		$this->assert_same( '', $update['requires'], 'Newer stable release does not advertise installed WordPress requirements.' );
+		$this->assert_same( '', $update['requires_php'], 'Newer stable release does not advertise installed PHP requirements.' );
 		$this->assert_true( ! empty( $update['icons']['1x'] ), 'Newer stable release includes a plugin icon.' );
 		$this->assert_true( false !== strpos( $update['icons']['1x'], '/assets/shutter.png' ), 'Update icon uses the local shutter image.' );
 		$this->assert_same( $update['icons']['1x'], $update['icons']['2x'], 'Retina update icon uses the same shutter image.' );
@@ -361,6 +364,38 @@ class Photo_Block_GitHub_Updater_Test {
 			$_GET = $original_get; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Restores the original test request state.
 			wp_set_current_user( $original_user );
 		}
+	}
+
+	/**
+	 * Optional release metadata should be used only when it is valid.
+	 *
+	 * @return void
+	 */
+	private function test_release_compatibility_metadata() {
+		$this->prime_fixture( 'latest-stable.json' );
+		$payload         = json_decode( $this->body, true );
+		$payload['body'] = "## What's Changed\n* Maintenance release.\n<!-- photo-block-compatibility {\"requires\":\"8.1\",\"requires_php\":\"8.3\",\"tested\":\"8.2\"} -->";
+		$this->body      = wp_json_encode( $payload );
+
+		$update = $this->get_update();
+		$this->assert_true( is_array( $update ), 'Release with compatibility metadata returns update metadata.' );
+		$this->assert_same( '8.1', $update['requires'], 'Update payload uses release WordPress requirement metadata.' );
+		$this->assert_same( '8.3', $update['requires_php'], 'Update payload uses release PHP requirement metadata.' );
+		$this->assert_same( '8.2', $update['tested'], 'Update payload uses release tested metadata.' );
+
+		$release = \DLXPlugins\PhotoBlock\GitHub_Updater::get_release();
+		$this->assert_true( is_array( $release ), 'Release with compatibility metadata still validates.' );
+		$this->assert_false( false !== strpos( $release['changelog'], 'photo-block-compatibility' ), 'Changelog omits the compatibility metadata block.' );
+		$this->assert_true( false !== strpos( $release['changelog'], 'Maintenance release' ), 'Changelog keeps the release notes.' );
+
+		$this->prime_fixture( 'latest-stable.json' );
+		$payload         = json_decode( $this->body, true );
+		$payload['body'] = '<!-- photo-block-compatibility {"requires":"8.1","requires_php":"nope","tested":"8.2"} -->';
+		$this->body      = wp_json_encode( $payload );
+		$invalid         = $this->get_update();
+		$this->assert_true( is_array( $invalid ), 'Release with invalid compatibility metadata still returns update metadata.' );
+		$this->assert_same( '', $invalid['requires'], 'Invalid compatibility metadata does not fall back to installed WordPress requirements.' );
+		$this->assert_same( '', $invalid['requires_php'], 'Invalid compatibility metadata does not fall back to installed PHP requirements.' );
 	}
 
 	/**
@@ -629,8 +664,8 @@ class Photo_Block_GitHub_Updater_Test {
 		$this->assert_same( '2.1', $info->version, 'Plugin information version comes from the release.' );
 		$this->assert_true( ! empty( $info->download_link ), 'Plugin information includes a download link.' );
 		$this->assert_true( ! empty( $info->sections['changelog'] ), 'Plugin information includes a changelog.' );
-		$this->assert_same( '7.2', $info->requires, 'Plugin information includes the local WordPress requirement.' );
-		$this->assert_same( '8.0', $info->requires_php, 'Plugin information includes the local PHP requirement.' );
+		$this->assert_same( '', $info->requires, 'Plugin information omits WordPress requirements when release metadata is absent.' );
+		$this->assert_same( '', $info->requires_php, 'Plugin information omits PHP requirements when release metadata is absent.' );
 	}
 
 	/**

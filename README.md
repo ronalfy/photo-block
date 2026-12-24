@@ -86,6 +86,14 @@ Each published GitHub release must:
 - Contain a single top-level `photo-block/` directory.
 - Remain a published release, not a draft or prerelease.
 
+Optional compatibility metadata can be included in the GitHub release notes as a single HTML comment:
+
+```html
+<!-- photo-block-compatibility {"requires":"7.2","requires_php":"8.0","tested":"7.2"} -->
+```
+
+Photo Block uses those values only when the JSON object is present and every field is a strict version string. If the block is missing or invalid, the updater leaves WordPress and PHP requirements empty instead of copying them from the installed plugin.
+
 The updater never falls back to GitHub’s automatically generated source archives.
 
 ### Versioning conventions

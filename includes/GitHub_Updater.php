@@ -565,9 +565,10 @@ class GitHub_Updater {
 			return false;
 		}
 
-		$html_url     = self::get_release_url( $data, $data['tag_name'] );
-		$body         = isset( $data['body'] ) && is_string( $data['body'] ) ? $data['body'] : '';
-		$published_at = isset( $data['published_at'] ) && is_string( $data['published_at'] ) ? sanitize_text_field( $data['published_at'] ) : '';
+		$html_url      = self::get_release_url( $data, $data['tag_name'] );
+		$body          = isset( $data['body'] ) && is_string( $data['body'] ) ? $data['body'] : '';
+		$published_at  = isset( $data['published_at'] ) && is_string( $data['published_at'] ) ? sanitize_text_field( $data['published_at'] ) : '';
+		$compatibility = self::parse_release_compatibility( $body );
 
 		return array(
 			'version'      => $version,
@@ -575,8 +576,11 @@ class GitHub_Updater {
 			'html_url'     => $html_url,
 			'package'      => $asset['package'],
 			'sha256'       => $asset['sha256'],
-			'changelog'    => self::sanitize_changelog( $body ),
+			'changelog'    => self::sanitize_changelog( self::strip_release_compatibility_block( $body ) ),
 			'published_at' => $published_at,
+			'requires'     => $compatibility['requires'],
+			'requires_php' => $compatibility['requires_php'],
+			'tested'       => $compatibility['tested'],
 		);
 	}
 
@@ -786,6 +790,91 @@ class GitHub_Updater {
 	}
 
 	/**
+	 * Parse optional compatibility metadata from a GitHub release body.
+	 *
+	 * Values are used only when a complete, strictly validated block is present.
+	 * Installed-plugin requirements are never substituted for the target release.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $body Raw release notes.
+	 * @return array Compatibility fields. Empty strings when metadata is absent or invalid.
+	 */
+	public static function parse_release_compatibility( $body ) {
+		$empty = array(
+			'requires'     => '',
+			'requires_php' => '',
+			'tested'       => '',
+		);
+
+		if ( ! is_string( $body ) || '' === $body ) {
+			return $empty;
+		}
+
+		if ( ! preg_match( '/<!--\s*photo-block-compatibility\s*(\{.*?\})\s*-->/s', $body, $matches ) ) {
+			return $empty;
+		}
+
+		$data = json_decode( $matches[1], true );
+		if ( ! is_array( $data ) ) {
+			return $empty;
+		}
+
+		$requires     = isset( $data['requires'] ) ? self::normalize_requirement_version( $data['requires'] ) : false;
+		$requires_php = isset( $data['requires_php'] ) ? self::normalize_requirement_version( $data['requires_php'] ) : false;
+		$tested       = isset( $data['tested'] ) ? self::normalize_requirement_version( $data['tested'] ) : false;
+
+		if ( false === $requires || false === $requires_php || false === $tested ) {
+			return $empty;
+		}
+
+		return array(
+			'requires'     => $requires,
+			'requires_php' => $requires_php,
+			'tested'       => $tested,
+		);
+	}
+
+	/**
+	 * Remove the optional compatibility metadata block from release notes.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $body Raw release notes.
+	 * @return string Release notes without the metadata block.
+	 */
+	private static function strip_release_compatibility_block( $body ) {
+		if ( ! is_string( $body ) || '' === $body ) {
+			return '';
+		}
+
+		$stripped = preg_replace( '/<!--\s*photo-block-compatibility\s*\{.*?\}\s*-->/s', '', $body );
+
+		return is_string( $stripped ) ? $stripped : $body;
+	}
+
+	/**
+	 * Normalize a WordPress or PHP requirement version.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param mixed $version Version string.
+	 * @return string|false Normalized version, or false if invalid.
+	 */
+	private static function normalize_requirement_version( $version ) {
+		if ( ! is_string( $version ) ) {
+			return false;
+		}
+
+		$version = trim( $version );
+		if ( ! preg_match( '/^\d+\.\d+(\.\d+){0,2}$/', $version ) ) {
+			return false;
+		}
+
+		return $version;
+	}
+
+	/**
 	 * Get locally verified compatibility metadata.
 	 *
 	 * @since 2.0.0
@@ -816,17 +905,16 @@ class GitHub_Updater {
 	 * @return array Update payload.
 	 */
 	private static function build_update_payload( $release ) {
-		$compatibility = self::get_compatibility_data();
-		$payload       = array(
+		$payload = array(
 			'id'           => self::UPDATE_URI,
 			'slug'         => self::PLUGIN_SLUG,
 			'plugin'       => self::PLUGIN_FILE,
 			'version'      => $release['version'],
 			'url'          => $release['html_url'],
 			'package'      => $release['package'],
-			'tested'       => $compatibility['tested'],
-			'requires'     => $compatibility['requires'],
-			'requires_php' => $compatibility['requires_php'],
+			'tested'       => isset( $release['tested'] ) ? (string) $release['tested'] : '',
+			'requires'     => isset( $release['requires'] ) ? (string) $release['requires'] : '',
+			'requires_php' => isset( $release['requires_php'] ) ? (string) $release['requires_php'] : '',
 		);
 
 		$icons = self::get_update_icons();
@@ -877,12 +965,11 @@ class GitHub_Updater {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 
-		$plugin_data   = get_plugin_data( DLX_PHOTO_BLOCK_FILE, false, false );
-		$compatibility = self::get_compatibility_data();
-		$author_name   = isset( $plugin_data['Author'] ) ? $plugin_data['Author'] : 'DLX Plugins';
-		$author_url    = isset( $plugin_data['AuthorURI'] ) ? $plugin_data['AuthorURI'] : Functions::get_plugin_uri();
-		$description   = isset( $plugin_data['Description'] ) ? $plugin_data['Description'] : '';
-		$changelog     = '' !== $release['changelog'] ? $release['changelog'] : __( 'No changelog is available for this release.', 'photo-block' );
+		$plugin_data = get_plugin_data( DLX_PHOTO_BLOCK_FILE, false, false );
+		$author_name = isset( $plugin_data['Author'] ) ? $plugin_data['Author'] : 'DLX Plugins';
+		$author_url  = isset( $plugin_data['AuthorURI'] ) ? $plugin_data['AuthorURI'] : Functions::get_plugin_uri();
+		$description = isset( $plugin_data['Description'] ) ? $plugin_data['Description'] : '';
+		$changelog   = '' !== $release['changelog'] ? $release['changelog'] : __( 'No changelog is available for this release.', 'photo-block' );
 
 		$info                = new \stdClass();
 		$info->name          = isset( $plugin_data['Name'] ) ? $plugin_data['Name'] : 'Photo Block';
@@ -895,9 +982,9 @@ class GitHub_Updater {
 		);
 		$info->homepage      = esc_url( Functions::get_plugin_uri() );
 		$info->download_link = esc_url( $release['package'] );
-		$info->requires      = esc_html( $compatibility['requires'] );
-		$info->tested        = esc_html( $compatibility['tested'] );
-		$info->requires_php  = esc_html( $compatibility['requires_php'] );
+		$info->requires      = esc_html( isset( $release['requires'] ) ? (string) $release['requires'] : '' );
+		$info->tested        = esc_html( isset( $release['tested'] ) ? (string) $release['tested'] : '' );
+		$info->requires_php  = esc_html( isset( $release['requires_php'] ) ? (string) $release['requires_php'] : '' );
 		$info->last_updated  = esc_html( $release['published_at'] );
 		$info->external      = true;
 		$info->sections      = array(
@@ -1023,7 +1110,7 @@ class GitHub_Updater {
 	 * @return bool True when the cache entry is usable.
 	 */
 	private static function is_normalized_release( $release ) {
-		$required = array( 'version', 'tag', 'html_url', 'package', 'sha256', 'changelog', 'published_at' );
+		$required = array( 'version', 'tag', 'html_url', 'package', 'sha256', 'changelog', 'published_at', 'requires', 'requires_php', 'tested' );
 		foreach ( $required as $key ) {
 			if ( ! isset( $release[ $key ] ) || ! is_string( $release[ $key ] ) ) {
 				return false;
@@ -1036,6 +1123,12 @@ class GitHub_Updater {
 
 		if ( ! preg_match( '/^[a-f0-9]{64}$/', $release['sha256'] ) ) {
 			return false;
+		}
+
+		foreach ( array( 'requires', 'requires_php', 'tested' ) as $key ) {
+			if ( '' !== $release[ $key ] && false === self::normalize_requirement_version( $release[ $key ] ) ) {
+				return false;
+			}
 		}
 
 		return self::is_valid_package_url( $release['package'], $release['tag'] );
