@@ -126,3 +126,7 @@ Do not publish artificial production releases for testing. For a manual update c
 3. <a href="https://www.npmjs.com/package/react-image-crop">React Image Crop</a> - React Image Cropper.
 4. <a href="https://react-hook-form.com/">React Hook Form</a> - React Forms.
 5. <a href="https://fancyapps.com/">Fancybox</a> - Lightbox Library.
+
+## How can I report security bugs?
+
+You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.]( https://patchstack.com/database/vdp/279bc543-8c41-46dc-bae7-c826715e3071 )
