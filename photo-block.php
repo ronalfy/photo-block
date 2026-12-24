@@ -3,6 +3,7 @@
 /*
  * Plugin Name: Photo Block
  * Plugin URI: https://dlxplugins.com/plugins/photo-block/
+ * Update URI: https://github.com/ronalfy/photo-block
  * Description: An easy to use, but comprehensive photo block for WordPress
  * Author: DLX Plugins
  * Version: 1.9.5
@@ -79,6 +80,7 @@ class PhotoBlock {
 		Global_Styles::run();
 		Rest::run();
 		Admin::run();
+		GitHub_Updater::run();
 	}
 }
 

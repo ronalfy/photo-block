@@ -1,0 +1,15 @@
+{
+	"tag_name": "1.9.6",
+	"draft": true,
+	"prerelease": false,
+	"html_url": "https://github.com/ronalfy/photo-block/releases/tag/1.9.6",
+	"published_at": "2026-12-24T00:00:00Z",
+	"body": "Draft release.",
+	"assets": [
+		{
+			"name": "photo-block.zip",
+			"state": "uploaded",
+			"browser_download_url": "https://github.com/ronalfy/photo-block/releases/download/1.9.6/photo-block.zip"
+		}
+	]
+}

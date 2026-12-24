@@ -1,0 +1,15 @@
+{
+	"tag_name": "latest",
+	"draft": false,
+	"prerelease": false,
+	"html_url": "https://github.com/ronalfy/photo-block/releases/tag/latest",
+	"published_at": "2026-12-24T00:00:00Z",
+	"body": "Invalid version.",
+	"assets": [
+		{
+			"name": "photo-block.zip",
+			"state": "uploaded",
+			"browser_download_url": "https://github.com/ronalfy/photo-block/releases/download/latest/photo-block.zip"
+		}
+	]
+}

@@ -3,7 +3,7 @@ Contributors: ronalfy
 Tags: image block, image lightbox, captions, images, responsive image
 Requires at least: 7.2
 Tested up to: 7.2
-Stable tag: 1.9.5
+Stable tag: 1.9.4
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -102,8 +102,8 @@ To assist or help this plugin financially, <a href="https://github.com/sponsors/
 
 == Installation ==
 
-1. Search for “Photo Block” on the Add Plugins screen in WordPress.
-2. Install and activate the plugin from your admin dashboard.
+1. Download `photo-block.zip` from [GitHub Releases](https://github.com/ronalfy/photo-block/releases).
+2. In WordPress, go to Plugins → Add New → Upload Plugin, upload the ZIP, and activate Photo Block.
 3. Once activated, use the block in any page or post by adding "Photo Block" from the block selector.
 4. Add a Photo Block in your post or page.
 5. Upload an image or paste an image URL.
@@ -118,6 +118,14 @@ To assist or help this plugin financially, <a href="https://github.com/sponsors/
 
 
 == Frequently Asked Questions ==
+
+= Where do I download Photo Block? =
+
+Photo Block is no longer distributed through WordPress.org. Download the packaged `photo-block.zip` file from [GitHub Releases](https://github.com/ronalfy/photo-block/releases).
+
+= How do I update an existing WordPress.org installation? =
+
+Install a GitHub-distributed version that includes the updater. Upload `photo-block.zip` and replace the existing plugin. Do not uninstall Photo Block first. Later updates appear in the standard WordPress update interface. Automatic updates remain controlled by WordPress. Photo Block periodically contacts GitHub for public release metadata, constructs the package URL from the expected repository and tag, and verifies the downloaded ZIP against GitHub’s SHA-256 digest.
 
 = Do you have a demo? =
 
