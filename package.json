@@ -10,14 +10,14 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/dlxplugins/photo-block/"
+		"url": "git+https://github.com/ronalfy/photo-block.git"
 	},
 	"author": "Ronald Huereca",
 	"license": "ISC",
 	"bugs": {
-		"url": "https://github.com/dlxplugins/photo-block/"
+		"url": "https://github.com/ronalfy/photo-block/issues"
 	},
-	"homepage": "https://dlxplugins.com/plugins/photo-block/",
+	"homepage": "https://github.com/ronalfy/photo-block",
 	"devDependencies": {
 		"@babel/eslint-parser": "^7.18.2",
 		"@babel/plugin-proposal-class-properties": "^7.17.12",
