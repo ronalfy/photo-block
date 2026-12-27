@@ -5,7 +5,7 @@
  * Plugin URI: https://github.com/ronalfy/photo-block
  * Update URI: https://github.com/ronalfy/photo-block
  * Description: An easy to use, but comprehensive photo block for WordPress
- * Author: DLX Plugins
+ * Author: Ronald Huereca
  * Version: 2.0.0
  * Requires at least: 7.2
  * Requires PHP: 8.0

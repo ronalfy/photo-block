@@ -966,7 +966,7 @@ class GitHub_Updater {
 		}
 
 		$plugin_data = get_plugin_data( DLX_PHOTO_BLOCK_FILE, false, false );
-		$author_name = isset( $plugin_data['Author'] ) ? $plugin_data['Author'] : 'DLX Plugins';
+		$author_name = isset( $plugin_data['Author'] ) ? $plugin_data['Author'] : 'Ronald Huereca';
 		$author_url  = isset( $plugin_data['AuthorURI'] ) ? $plugin_data['AuthorURI'] : Functions::get_plugin_uri();
 		$description = isset( $plugin_data['Description'] ) ? $plugin_data['Description'] : '';
 		$changelog   = '' !== $release['changelog'] ? $release['changelog'] : __( 'No changelog is available for this release.', 'photo-block' );
