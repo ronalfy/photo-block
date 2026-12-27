@@ -292,7 +292,7 @@ apply_filters( 'dlx_photo_block_color_palette', $color_palette );
  * @param string $plugin_uri The plugin URI.
  * @return string Modified plugin URI.
  */
-apply_filters( 'dlx_photo_block_plugin_uri', 'https://dlxplugins.com/plugins/photo-block/' );
+apply_filters( 'dlx_photo_block_plugin_uri', 'https://github.com/ronalfy/photo-block' );
 ```
 
 ### `dlx_photo_block_plugin_support_uri`
@@ -303,7 +303,7 @@ apply_filters( 'dlx_photo_block_plugin_uri', 'https://dlxplugins.com/plugins/pho
  * @param string $support_uri The support URI.
  * @return string Modified support URI.
  */
-apply_filters( 'dlx_photo_block_plugin_support_uri', 'https://dlxplugins.com/support/' );
+apply_filters( 'dlx_photo_block_plugin_support_uri', 'https://github.com/ronalfy/photo-block/issues' );
 ```
 
 ### `dlx_photo_block_plugin_docs_uri`
@@ -314,7 +314,7 @@ apply_filters( 'dlx_photo_block_plugin_support_uri', 'https://dlxplugins.com/sup
  * @param string $docs_uri The documentation URI.
  * @return string Modified documentation URI.
  */
-apply_filters( 'dlx_photo_block_plugin_docs_uri', 'https://photoblock.dlxplugins.com/' );
+apply_filters( 'dlx_photo_block_plugin_docs_uri', 'https://github.com/ronalfy/photo-block' );
 ```
 
 ## Usage Examples

@@ -7,7 +7,6 @@ Stable tag: 2.0.0
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
-Donate link: https://github.com/sponsors/DLXPlugins
 
 Use this all-in-one image block plugin for responsive images, caption and lightbox support, and global styles.
 
@@ -17,9 +16,7 @@ Use this all-in-one image block plugin for responsive images, caption and lightb
 
 ## Quick Links:
 
-🏠 <a href="https://dlxplugins.com/plugins/photo-block/">Plugin Home</a> | 📗 <a href="https://docs.dlxplugins.com/v/photo-block/">Documentation</a> | 🙏 <a href="https://dlxplugins.com/support/">Support</a> | 🤓 <a href="https://github.com/DLXPlugins/photo-block">Source Code</a>
-
-> ❤️ <a href="https://app.instawp.io/launch?t=photo-block&d=v2">Spin up a Free Demo</a> ❤️
+🏠 <a href="https://github.com/ronalfy/photo-block">Plugin Home</a> | 📗 <a href="https://github.com/ronalfy/photo-block">Documentation</a> | 🙏 <a href="https://github.com/ronalfy/photo-block/issues">Support</a> | 🤓 <a href="https://github.com/ronalfy/photo-block">Source Code</a>
 
 Photo Block combines many features from other image blocks into one, resulting in a fully featured alternative that includes **responsive controls**,**easy cropping**, **global styles**, **caption overlays**, and **lightbox support**.
 Whether creating a blog, recipe, portfolio, tutorial, or building a site, Photo Block provides you with complete visual control while maintaining speed, responsiveness, and accessibility.
@@ -84,13 +81,9 @@ Photo Block adapts to virtually any WordPress design scenario, offering both cre
 * **Query Loop Ready**: Works as a featured image block source.
 * **Accessibility**: Encourages alt text and uses semantic markup.
 
-> ❤️ <a href="https://app.instawp.io/launch?t=photo-block&d=v2">Spin up a Free Demo</a> ❤️
-
 ## Development:
 
-Development happens on GitHub. <a href="https://github.com/DLXPlugins/photo-block">Check out the GitHub code repository for Photo Block</a>.
-
-To assist or help this plugin financially, <a href="https://github.com/sponsors/DLXPlugins">please consider a GitHub sponsorship</a>.
+Development happens on GitHub. <a href="https://github.com/ronalfy/photo-block">Check out the GitHub code repository for Photo Block</a>.
 
 ## Libraries and Credits
 
@@ -114,9 +107,6 @@ To assist or help this plugin financially, <a href="https://github.com/sponsors/
 10. Enable Lightbox for interactive viewing.
 11. Publish and enjoy a responsive, beautifully styled image.
 
-> <a href="https://docs.dlxplugins.com/v/photo-block/">In-depth Documentation</a> - Please check out our thorough documentation ❤️️
-
-
 == Frequently Asked Questions ==
 
 = Where do I download Photo Block? =
@@ -126,10 +116,6 @@ Photo Block is no longer distributed through WordPress.org. Download the package
 = How do I update an existing WordPress.org installation? =
 
 Install a GitHub-distributed version that includes the updater. Upload `photo-block.zip` and replace the existing plugin. Do not uninstall Photo Block first. Later updates appear in the standard WordPress update interface. Automatic updates remain controlled by WordPress. Photo Block periodically contacts GitHub for public release metadata, constructs the package URL from the expected repository and tag, and verifies the downloaded ZIP against GitHub’s SHA-256 digest.
-
-= Do you have a demo? =
-
-Yes. <a href="https://app.instawp.io/launch?t=photo-block&d=v2">Spin up a free demo</a> via InstaWP (no email or login required).
 
 = Can I use Photo Block alongside the default Image block? =
 
@@ -145,7 +131,7 @@ Absolutely. All dimension controls include responsive breakpoints, ensuring the 
 
 Photo Block offers more advanced customization options like responsive layouts, a fully-featurd caption, caption overlays, and the ability to reuse styles across multiple blocks using global styles. It’s built for power users who want more control over their image presentation.
 
-Please see the <a href="https://docs.dlxplugins.com/photo-block">Photo Block documentation</a> for a full list of features.
+Please see the <a href="https://github.com/ronalfy/photo-block">Photo Block repository</a> for a full list of features.
 
 = How do Global Styles work? =
 
@@ -186,7 +172,7 @@ No, this plugin is specifically built for the block editor.
 
 = How can I get help? =
 
-Please leave a detailed note on <a href="https://dlxplugins.com/support/">our support page</a>.
+Please open an issue on <a href="https://github.com/ronalfy/photo-block/issues">GitHub</a>.
 
 = Are you planning on integrating with other services? =
 
@@ -198,7 +184,7 @@ Not at this time.
 
 = I have a feature request. =
 
-Please leave a detailed note on <a href="https://dlxplugins.com/support/">our support page</a>.
+Please open an issue on <a href="https://github.com/ronalfy/photo-block/issues">GitHub</a>.
 
 = Where do I report security bugs found in this plugin? =
 

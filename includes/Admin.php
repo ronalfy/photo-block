@@ -71,8 +71,6 @@ class Admin {
 	public function plugin_settings_link( $settings ) {
 		$setting_links = array(
 			'settings' => sprintf( '<a href="%s">%s</a>', esc_url( Functions::get_settings_url() ), esc_html__( 'Settings', 'photo-block' ) ),
-			'docs'     => sprintf( '<a href="%s">%s</a>', esc_url( 'https://docs.dlxplugins.com/v/photo-block/' ), esc_html__( 'Docs', 'photo-block' ) ),
-			'support'  => sprintf( '<a href="%s">%s</a>', esc_url( 'https://dlxplugins.com/support/' ), esc_html__( 'Support', 'photo-block' ) ),
 		);
 		if ( ! is_array( $settings ) ) {
 			return $setting_links;
@@ -258,10 +256,6 @@ class Admin {
 						<h2 id="dlx-pb-admin-header">
 							<img src="<?php echo esc_url( Functions::get_plugin_url( 'assets/admin-logo.png' ) ); ?>" alt="Photo Block" /><?php // phpcs:ignorePluginCheck.CodeAnalysis.ImageFunctions.NonEnqueuedImage ?>
 						</h2>
-					</div>
-					<div class="header__btn-wrap">
-						<a href="<?php echo esc_url( 'https://docs.dlxplugins.com/v/photo-block/' ); ?>" target="_blank" rel="noopener noreferrer" class="dlx-pb__btn-primary"><?php esc_html_e( 'Docs', 'photo-block' ); ?></a>
-						<a href="<?php echo esc_url( 'https://dlxplugins.com/support/' ); ?>" target="_blank" rel="noopener noreferrer" class="dlx-pb__btn-primary"><?php esc_html_e( 'Support', 'photo-block' ); ?></a>
 					</div>
 				</div>
 			</header>

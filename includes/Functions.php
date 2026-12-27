@@ -1601,7 +1601,7 @@ class Functions {
 		 *
 		 * @param string Plugin URI.
 		 */
-		return apply_filters( 'dlx_photo_block_plugin_uri', 'https://dlxplugins.com/plugins/photo-block/' );
+		return apply_filters( 'dlx_photo_block_plugin_uri', 'https://github.com/ronalfy/photo-block' );
 	}
 
 	/**
@@ -1617,7 +1617,7 @@ class Functions {
 		 *
 		 * @param string Plugin Support URI.
 		 */
-		return apply_filters( 'dlx_photo_block_plugin_support_uri', 'https://dlxplugins.com/support/' );
+		return apply_filters( 'dlx_photo_block_plugin_support_uri', 'https://github.com/ronalfy/photo-block/issues' );
 	}
 
 	/**
@@ -1633,7 +1633,7 @@ class Functions {
 		 *
 		 * @param string Plugin Docs URI.
 		 */
-		return apply_filters( 'dlx_photo_block_plugin_docs_uri', 'https://photoblock.dlxplugins.com/' );
+		return apply_filters( 'dlx_photo_block_plugin_docs_uri', 'https://github.com/ronalfy/photo-block' );
 	}
 
 	/**
