@@ -3,7 +3,7 @@ Contributors: ronalfy
 Tags: image block, image lightbox, captions, images, responsive image
 Requires at least: 7.2
 Tested up to: 7.2
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -207,6 +207,13 @@ Please report security bugs found in the source code of the undefined plugin thr
 
 == Changelog ==
 
+= 2.0.1 =
+* Released 2026-12-27
+* Removed the Docs and Support links from the Plugins screen and Photo Block settings page.
+* Removed DLX Plugins home, documentation, and support URLs. Photo Block links now point to the GitHub repository and Issues.
+* Removed the InstaWP demo links and the DLX Plugins donate/sponsor links.
+* Update: Plugin author is now Ronald Huereca.
+
 = 2.0.0 =
 * Released 2026-12-24
 * Photo Block is now updated from GitHub Releases instead of WordPress.org.
@@ -370,6 +377,9 @@ Please report security bugs found in the source code of the undefined plugin thr
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+Removes DLX Plugins docs and support links, and points Photo Block URLs to GitHub.
 
 = 2.0.0 =
 Moves Photo Block updates to GitHub Releases, with package URL checks and SHA-256 verification.

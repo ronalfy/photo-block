@@ -217,7 +217,7 @@ class Photo_Block_GitHub_Updater_Test {
 		$this->prime_fixture( 'matching.json' );
 		$update = $this->get_update();
 		$this->assert_true( is_array( $update ), 'Matching release still returns metadata.' );
-		$this->assert_same( '2.0.0', $update['version'], 'Matching release version is 2.0.0.' );
+		$this->assert_same( '2.0.1', $update['version'], 'Matching release version is 2.0.1.' );
 	}
 
 	/**
@@ -810,11 +810,11 @@ class Photo_Block_GitHub_Updater_Test {
 
 		$previous                        = json_decode( (string) file_get_contents( __DIR__ . '/fixtures/matching.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local test fixture.
 		$previous['assets'][0]['digest'] = 'sha256:' . hash_file( 'sha256', $file );
-		$this->tag_releases['2.0.0']     = wp_json_encode( $previous );
+		$this->tag_releases['2.0.1']     = wp_json_encode( $previous );
 
 		$result = \DLXPlugins\PhotoBlock\GitHub_Updater::filter_pre_download(
 			$file,
-			'https://github.com/ronalfy/photo-block/releases/download/2.0.0/photo-block.zip',
+			'https://github.com/ronalfy/photo-block/releases/download/2.0.1/photo-block.zip',
 			null,
 			array(
 				'plugin' => 'photo-block/photo-block.php',

@@ -6,7 +6,7 @@
  * Update URI: https://github.com/ronalfy/photo-block
  * Description: An easy to use, but comprehensive photo block for WordPress
  * Author: Ronald Huereca
- * Version: 2.0.0
+ * Version: 2.0.1
  * Requires at least: 7.2
  * Requires PHP: 8.0
  * Author URI: https://github.com/ronalfy/photo-block
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	die();
 }
 
-define( 'DLX_PHOTO_BLOCK_VERSION', '2.0.0' );
+define( 'DLX_PHOTO_BLOCK_VERSION', '2.0.1' );
 define( 'DLX_PHOTO_BLOCK_CACHE_VERSION', '1.3.0' ); // Runtime global styles no longer use a generated CSS file.
 define( 'DLX_PHOTO_BLOCK_FILE', __FILE__ );
 
